@@ -140,13 +140,25 @@ function resolvePlace(text){
   var off=m.index+m[0].length-m[1].length,ph=m[1],phT=t.slice(off);
   var cut=ph.search(/[.,،؛!؟\n]/);if(cut>-1){ph=ph.slice(0,cut);phT=phT.slice(0,cut)}
   var cw=/\s(?:عشان|علشان|وبعدين|ثم|بس)(?:\s|$)/.exec(ph);if(cw){ph=ph.slice(0,cw.index);phT=phT.slice(0,cw.index)}
-  var tw=timeWord(phT);if(tw){ph=ph.slice(0,tw.st).replace(/\s+$/,'');phT=phT.slice(0,tw.st).replace(/\s+$/,'')}
+  for(var gi=0;gi<4;gi++){var tw=timeWord(phT);if(!tw)break;
+    var pre=ph.slice(0,tw.st).replace(/\s+$/,''),post=ph.slice(tw.en).replace(/^\s+/,'');
+    ph=(pre+' '+post).replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+    phT=(phT.slice(0,tw.st)+' '+phT.slice(tw.en)).replace(/\s+/g,' ')}
   ph=ph.replace(/^\s+|\s+$/g,'');if(!ph)return '';
+  var pTok=ph.split(/\s+/).map(pTokN).filter(function(w){return w&&!PSTOP[w]});
   var pl=plList().slice(),cands=[];
   pl.forEach(function(p){(p.a||[]).concat([norm1(nrm1(p.n))]).forEach(function(a){if(a)cands.push([a,p.id,0])})});
   var have={};pl.forEach(function(p){(p.a||[]).forEach(function(a){have[a]=1})});
   PLSEED.forEach(function(sd,ix){sd.a.forEach(function(a){if(!have[norm1(nrm1(a))])cands.push([a,'seed'+ix,1])})});
   cands.sort(function(x,y){return y[0].length-x[0].length});
+  var bestId='',bestSc=0;
+  cands.forEach(function(c){var at=String(c[0]).split(/\s+/).map(pTokN).filter(function(w){return w&&!PSTOP[w]});if(!at.length)return;
+    var hit=0;at.forEach(function(w){if(pTok.indexOf(w)>-1)hit++});
+    if(hit!==at.length)return;
+    var sc=at.length*1000-c[2]*500+at.join(' ').length;if(sc>bestSc){bestSc=sc;bestId=c[1]}});
+  if(bestId){if(bestId.indexOf('seed')===0){var sd2=PLSEED[parseInt(bestId.slice(4),10)],ex2=null;pl.forEach(function(p2){if(p2.n===sd2.n)ex2=p2});
+      if(ex2)return ex2.id;var np3={id:pnid(),n:sd2.n,e:sd2.e,a:sd2.a.slice()};pl.push(np3);plSave(pl);applyPlaces();return np3.id}
+    return bestId}
   for(var i=0;i<cands.length;i++){var ix=ph.indexOf(cands[i][0]);
     if(ix>-1&&ix<=3){
       if(!cands[i][2])return cands[i][1];
@@ -157,12 +169,16 @@ function resolvePlace(text){
   var words=phT.replace(/^ل(?=ال|ش)/,'').split(/\s+/).slice(0,4).join(' ').replace(/^\s+|\s+$/g,'');
   if(words.length<2)return '';
   words=words.replace(/[<>&"']/g,'');var np2={id:pnid(),n:words,e:'📍',a:[norm1(nrm1(words))]};pl.push(np2);plSave(pl);applyPlaces();return np2.id}
+function pTokN(w){var s=String(w).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');s=s.replace(/^[لبوف](?=ال)/,'').replace(/^ل(?=[\u0621-\u064A]{3,})/,'');return s.replace(/[^\u0621-\u064A0-9]/g,'')}
+var PSTOP={'د':1,'دكتور':1,'الدكتور':1,'الدكتوره':1};
 function classify(text){
-  var r=classify0(text);if(r.c==='home'&&!find(CTX,'home')&&find(CTX,'pl_sd1'))r.c='pl_sd1';
+  var r=classify0(text);
   if(r.k==='task'){
     var st=stripTime(text);if(st.w){r.w=st.w;r.t=st.t}
     var pid=resolvePlace(text);if(pid){r.c=pid;if(!st.w)r.w=''}
+    else if(/لما\s+(?:انا\s+)?(?:اروح|هروح|بروح|روحت|اوصل|هوصل|بوصل|وصلت|ارجع|هرجع|برجع|رجعت|اجي|هجي)/.test(norm1(text)))r.c=''
   }
+  if(r.c==='home'&&!find(CTX,'home')&&find(CTX,'pl_sd1'))r.c='pl_sd1';
   return r}
 var whenMode='place',plSel=null,pqEd=null;
 function plBar(){var n=0;live().forEach(function(i){if(i.k==='task'&&i.c&&String(i.c).indexOf('pl_')===0)n++});
