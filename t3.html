@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><title>test-pwa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<style>body{font:16px system-ui;padding:24px;background:#F3F0FA}#b{font-size:18px;padding:14px 20px}</style>
+</head><body>
+<h3>صفحة اختبار التثبيت</h3>
+<button id="b">اضغط هنا</button>
+<p id="s">bip: none</p>
+<script>
+document.getElementById('b').onclick=function(){document.getElementById('s').textContent='clicked';};
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();document.documentElement.setAttribute('data-bip','1');document.getElementById('s').textContent='bip: fired';});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body></html>
