@@ -373,7 +373,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
 <script>try{var _l=JSON.parse(localStorage.getItem('brain.lock')||'null');if(_l&&_l.on)document.documentElement.classList.add('lk')}catch(e){}</script>
 <div id="app">
   <div id="top">
-    <div id="hd"><span style="display:flex;align-items:center;gap:8px"><button id="homeb" aria-label="الرئيسية">🏠</button><b id="dt"></b></span><span><button id="rfsh" aria-label="تحديث البيانات" title="تحديث">🔄</button><button id="eidb" aria-label="رسائل العيد" style="display:none;background:#FDE1F0;color:#8A1F5C">🎉 العيد</button><button id="xlh" aria-label="تصدير إكسيل">📤 إكسيل</button><span id="done"></span><span id="sync"></span></span></div>
+    <div id="hd"><span style="display:flex;align-items:center;gap:8px"><button id="homeb" aria-label="الرئيسية">🏠</button><b id="dt"></b></span><span><button id="rfsh" aria-label="تحديث البيانات" title="تحديث">🔄</button><button id="swu" aria-label="تحديث النسخة" title="تحديث النسخة">⬆️</button><button id="eidb" aria-label="رسائل العيد" style="display:none;background:#FDE1F0;color:#8A1F5C">🎉 العيد</button><button id="xlh" aria-label="تصدير إكسيل">📤 إكسيل</button><span id="done"></span><span id="sync"></span></span></div>
     <div id="offb"></div>
     <div id="cap"><textarea id="in" placeholder="إضافة بند جديد" rows="1"></textarea><button id="go">إضافة</button></div>
   </div>
@@ -529,5 +529,12 @@ return {save:save,build:build}})();
 .shifa .dsec>b{color:#5A4415}
 .shifa .plink{color:#6B4A12;font-weight:800;text-decoration:underline}
 </style>
+<script>
+(function(){var b=document.getElementById('swu');if(!b)return;
+b.onclick=function(){b.textContent='…';var p=[];
+try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}))}catch(e){}
+try{p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+Promise.all(p).then(function(){setTimeout(function(){location.reload()},900)})};})();
+</script>
 </body>
 </html>
