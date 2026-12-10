@@ -1,6 +1,6 @@
 /* رايق — عامل الخدمة بتاع لينك الأيقونة المثبتة (نطاق /rayeq/).
    بيخزّن التطبيق اللي في beta/ ويقدّمه من الكاش على طول، والتحديث في الخلفية. */
-var C='rayeq-root-v5';
+var C='rayeq-root-v6';
 var D='/rayeq/beta/';
 var F=['/rayeq/','/rayeq/index.html','/rayeq/manifest.webmanifest','/rayeq/icon-192.png','/rayeq/icon-512.png','/rayeq/icon-maskable-512.png','/rayeq/icon-180.png',D+'index.html',D+'sync.js',D+'app-a.js',D+'app-b.js',D+'app-load.js'];
 var NET='ok'; /* ok | off | slow — للاختبار بس */
@@ -43,9 +43,11 @@ self.addEventListener('fetch',function(e){
     return;
   }
   e.respondWith(caches.open(C).then(function(c){
-    return c.match(e.request,{ignoreSearch:true}).then(function(hit){
-      var net=fetch(e.request).then(function(r){if(r&&r.ok)c.put(e.request,r.clone());return r}).catch(function(){return null});
-      return hit||net;
-    });
+    /* الشبكة الأول لأي ملف: التحديث يوصل من أول فتحة، والكاش بديل لو النت قطع. */
+    var net=fetch(e.request).then(function(r){if(r&&r.ok)c.put(e.request,r.clone());return r}).catch(function(){return null});
+    return Promise.race([net,new Promise(function(res){setTimeout(function(){res(null)},2500)})]).then(function(r){
+      if(r)return r;
+      return c.match(e.request,{ignoreSearch:true}).then(function(hit){return hit||net});
+    }).catch(function(){return c.match(e.request,{ignoreSearch:true})});
   }));
 });
