@@ -1,4 +1,4 @@
-var C = 'rayeq-shell-v3';
+var C = 'rayeq-shell-v4';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
