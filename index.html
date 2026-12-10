@@ -11,14 +11,22 @@
 <meta name="apple-mobile-web-app-title" content="رايق">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
   :root{--bg:#F3F0FA;--brand:#6B5FC7}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;height:100%;background:var(--bg);overflow:hidden;
     -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;
-    background:var(--bg);opacity:0;transition:opacity .25s ease}
+  body{display:flex;flex-direction:column}
+  #inst{display:none;flex:0 0 auto;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(9px + env(safe-area-inset-top)) 14px 9px;background:var(--brand);color:#fff;
+    font:600 14px/1.35 system-ui,sans-serif;z-index:4}
+  #inst.show{display:flex}
+  #inst span{flex:1 1 auto}
+  #inst button{flex:0 0 auto;border:0;border-radius:11px;background:#fff;color:var(--brand);
+    font:700 14px/1 system-ui,sans-serif;padding:11px 16px}
+  #app{flex:1 1 auto;width:100%;height:100%;border:0;display:block;background:var(--bg);
+    opacity:0;transition:opacity .25s ease}
   #app.on{opacity:1}
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
     background:var(--bg);z-index:2;transition:opacity .3s ease}
@@ -37,6 +45,7 @@
 </style>
 </head>
 <body>
+<div id="inst"><span>ثبّت رايق على شاشتك وافتحه بأيقونة</span><button id="ibtn" type="button">تثبيت</button></div>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbxPD4X07gvaFG4ZS3tauKPZAjpXO6INi82TourQy5X6kEqsOvp9jU6A6rScLT_Ft81QIw/exec" title="رايق" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
 <div id="splash">
   <div class="mark"><span>ر</span></div>
@@ -47,11 +56,23 @@
 <script>
 (function(){
   var f=document.getElementById('app'),s=document.getElementById('splash'),alt=document.getElementById('alt'),done=false;
-  function show(){if(done)return;done=true;f.classList.add('on');s.classList.add('hide');alt.style.display='none';setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},400);}
+  function show(){if(done)return;done=true;f.classList.add('on');s.classList.add('hide');alt.style.display='none';
+    setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},400);}
   f.addEventListener('load',show);
   setTimeout(show,4500);
   setTimeout(function(){if(!done){alt.style.display='block';}},15000);
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+
+  var deferred=null,bar=document.getElementById('inst'),btn=document.getElementById('ibtn');
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();deferred=e;bar.classList.add('show');document.documentElement.setAttribute('data-bip','1');
+  });
+  btn.addEventListener('click',function(){
+    if(!deferred)return;
+    deferred.prompt();
+    deferred.userChoice.then(function(r){if(r&&r.outcome==='accepted'){bar.classList.remove('show');}deferred=null;});
+  });
+  window.addEventListener('appinstalled',function(){bar.classList.remove('show');document.documentElement.setAttribute('data-installed','1');});
 })();
 </script>
 </body>
