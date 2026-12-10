@@ -1070,11 +1070,34 @@ function qLogOpen(){
   qChips('ql-g',['إنستجرام','X','تاني'],'g');
   $('qlov').style.display='flex'}
 function qRender(){if(typeof tab!=='undefined'&&tab==='goals'&&IST.sub==='q')render()}
+function qWkOpen(){
+  var old=document.getElementById('qwov');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var w=document.createElement('div');w.id='qwov';
+  w.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:99999;background:rgba(24,18,44,.55);display:flex;align-items:flex-end;justify-content:center';
+  w.innerHTML='<div style="background:#fff;color:#1d1b2e;border-radius:20px 20px 0 0;width:100%;max-width:440px;padding:16px 16px 20px;box-sizing:border-box">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><b style="font-size:17px">مراجعة الأسبوع</b><button id="qw-x" type="button" style="border:0;background:transparent;font:inherit;font-size:15px;color:#8a8fa3">إغلاق</button></div>'
+   +'<div style="font-size:13px;color:#8a8fa3;margin-bottom:6px">أنهي وقت في الأسبوع كان أصعب؟</div>'
+   +'<textarea id="qw-a" rows="2" style="width:100%;box-sizing:border-box;border:1px solid #e3e5ee;border-radius:12px;padding:10px;font:inherit;font-size:15px;resize:vertical"></textarea>'
+   +'<div style="font-size:13px;color:#8a8fa3;margin:12px 0 6px">إيه الحاجة الصغيرة اللي نفعت؟</div>'
+   +'<textarea id="qw-b" rows="2" style="width:100%;box-sizing:border-box;border:1px solid #e3e5ee;border-radius:12px;padding:10px;font:inherit;font-size:15px;resize:vertical"></textarea>'
+   +'<button id="qw-ok" type="button" style="width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:#6C4FD8;color:#fff">احفظ المراجعة</button>'
+   +'<div style="font-size:12px;color:#9aa3b8;margin-top:10px;text-align:center">التاب ده على جهازك ومخزنك إنت بس.</div>'
+   +'</div>';
+  document.body.appendChild(w);
+  document.getElementById('qw-x').onclick=function(){if(w.parentNode)w.parentNode.removeChild(w)};
+  document.getElementById('qw-ok').onclick=function(){
+    var a=document.getElementById('qw-a').value||'',b=document.getElementById('qw-b').value||'';
+    a=a.trim();b=b.trim();
+    if(!a&&!b){toast('اكتب حاجة الأول');return}
+    Q.wk.push({d:qDay(),a:a,b:b});qSave();if(w.parentNode)w.parentNode.removeChild(w);toast('اتحفظت المراجعة');qRender();
+  };
+  setTimeout(function(){try{document.getElementById('qw-a').focus()}catch(e){}},150);
+}
 function qAct(a){
   if(a==='stop'){$('qov').style.display='flex';return}
   if(a==='log'){qLogOpen();return}
   if(a==='ist'){istAdd(100,1);return}
-  if(a==='wk'){var t=prompt('أصعب وقت في الأسبوع؟');if(t===null)return;var u=prompt('إيه الحاجة الصغيرة اللي نفعت؟')||'';Q.wk.push({d:qDay(),a:t,b:u});qSave();toast('اتحفظت المراجعة');return}
+  if(a==='wk'){qWkOpen();return}
 }
 document.addEventListener('click',function(e){
   var t=e.target;
