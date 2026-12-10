@@ -1,5 +1,5 @@
-var C='rayeq-app-v2';
-var F=['./','index.html','sync.js','app-a.js','app-b.js','app-c.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest'];
+var C='rayeq-app-v3';
+var F=['./','index.html','sync.js','app-a.js','app-b.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(function(c){
