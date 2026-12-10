@@ -725,8 +725,8 @@ window.TABLAB={goals:'أهدافي'};
     return {t:t,i:i,txt:parts.join(' و ')+(r.witr?' والوتر':'')};
   }
   function render(){
-    var d=load(),ls=d.recs.length?rank(lastNight(d)):0,R=RANK[ls];
-    theme(ls);
+    var d=load(),ls=d.recs.length?rank(lastNight(d)):-1,R=RANK[ls<0?2:ls];
+    if(ls<0)ov.style.background='linear-gradient(180deg,#0b1220 0%,#111a2e 55%,#050810 100%)';else theme(ls);
     var s=streaks(d),last=lastNight(d),best=0;
     d.recs.forEach(function(r){var t=tot(r);if(t>best)best=t});
     var ks=Object.keys(s.byDay),sum=0;ks.forEach(function(k){sum+=s.byDay[k]});
@@ -735,7 +735,7 @@ window.TABLAB={goals:'أهدافي'};
     if(view==='home'){
       h+='<div class="moon"></div><h1>قانت</h1><div class="tag">رفيقك في قيام الليل</div>';
       h+='<div class="card"><div class="row2"><div><div class="lab">سلسلة الاستمرارية</div><div class="big">🔥 '+ar(s.cur)+'</div></div><div><div class="lab">الليلة الماضية</div><div class="big">'+num(last)+'</div></div></div></div>';
-      h+='<div class="r3"><div><div class="lab">متوسط الحالة</div><div class="v" style="color:'+RANK[rank(avg)].ac+'">'+RANK[rank(avg)].n+'</div></div><div><div class="lab">أفضل ليلة</div><div class="v">'+num(best)+'</div></div><div><div class="lab">سلسلة عدم الغفلة</div><div class="v">'+ar(s.bestG)+'</div></div></div>';
+      h+='<div class="r3"><div><div class="lab">متوسط الحالة</div><div class="v" style="color:'+(ks.length?RANK[rank(avg)].ac:'#9aa3b8')+'">'+(ks.length?RANK[rank(avg)].n:'—')+'</div></div><div><div class="lab">أفضل ليلة</div><div class="v">'+num(best)+'</div></div><div><div class="lab">سلسلة عدم الغفلة</div><div class="v">'+ar(s.bestG)+'</div></div></div>';
       h+='<div class="sec"><b>أحدث السجلات</b><button id="qall">عرض الكل</button></div>';
       var rs=d.recs.slice(-5).reverse();
       if(!rs.length)h+='<div class="rec"><div class="t">لسه مفيش سجلات</div><div class="rg">اضغط «+ سجل» وابدأ بآية واحدة. القليل الدائم أحب إلى الله.</div></div>';
@@ -768,18 +768,7 @@ window.TABLAB={goals:'أهدافي'};
       h+='<div class="qbar"><button id="qgo3">الرئيسية</button><button id="qadd3">+ سجل</button><button class="on">السجل</button></div>';
     }
     ov.innerHTML=h;
-    var c=ov.querySelector('#qcl');if(c)c.onclick=close;
-    function nav(id,v){var b=ov.querySelector(id);if(b)b.onclick=function(){view=v;render()}}
-    nav('#qgo','home');nav('#qgo2','home');nav('#qgo3','home');
-    nav('#qadd','add');nav('#qadd2','add');nav('#qadd3','add');
-    nav('#qlog','log');nav('#qlog2','log');nav('#qlog3','log');
-    var al=ov.querySelector('#qall');if(al)al.onclick=function(){view='log';render()};
-    var dels=ov.querySelectorAll('[data-del]');
-    for(var i=0;i<dels.length;i++)dels[i].onclick=function(){
-      var id=this.getAttribute('data-del'),dd=load();
-      dd.recs=dd.recs.filter(function(r){return r.id!==id});save(dd);render();
-    };
-    if(view==='add')initAdd();
+    try{if(view==='add')initAdd()}catch(e){}
   }
   function initAdd(){
     var s1=ov.querySelector('#qs1'),s2=ov.querySelector('#qs2'),fs=ov.querySelector('#qfull');
@@ -815,6 +804,27 @@ window.TABLAB={goals:'أهدافي'};
       save(dd);fullSel=[];view='home';render();
     };
   }
+  function saveRecord(){
+    var q=function(id){var e=ov.querySelector(id);return e?e.value:''};
+    var n=function(x){return Number(x||0)};
+    var a=n(q('#qs1'))||1,b=n(q('#qs2'))||1,a1=n(q('#qa1'))||1,a2=n(q('#qa2'))||1;
+    var w=ov.querySelector('#qw');
+    var d=load();
+    d.recs.push({id:'q'+Date.now(),d:q('#qd')||today(),segs:[[a,a1,b,a2]],full:fullSel.slice(),witr:(w&&w.checked)?1:0});
+    save(d);fullSel=[];view='home';render();
+  }
+  ov.addEventListener('click',function(e){
+    var t=e.target,id='';
+    while(t&&t!==ov){if(t.id){id=t.id;break}if(t.getAttribute&&t.getAttribute('data-del')){id='__del';break}t=t.parentNode}
+    if(!id)return;
+    if(id==='qcl'){close();return}
+    if(id==='qgo'||id==='qgo2'||id==='qgo3'){view='home';render();return}
+    if(id==='qadd'||id==='qadd2'||id==='qadd3'){view='add';render();return}
+    if(id==='qlog'||id==='qlog2'||id==='qlog3'||id==='qall'){view='log';render();return}
+    if(id==='qsv'){saveRecord();return}
+    if(id==='__del'){var did=e.target.getAttribute('data-del'),d=load();
+      d.recs=d.recs.filter(function(r){return r.id!==did});save(d);render();return}
+  });
   function mountCard(){
     var nv=document.querySelector('#nav button.on');
     if(!nv||nv.getAttribute('data-t')!=='hab')return;
