@@ -30,10 +30,11 @@ html,body{margin:0;height:100%;background:#F3F0FA;color:#2B2A3A;font:17px system
   function fail(msg){var t=document.getElementById('t');if(t)t.textContent=msg;var b=document.getElementById('r');if(b){b.style.display='inline-block';b.onclick=function(){location.reload()}}}
   function boot(){
     var u=DIR+'index.html';
-    cached(u).then(function(t){
-      if(t)return t;
-      return withTimeout(fetch(u,{cache:'force-cache'}).then(function(r){if(!r||!r.ok)throw new Error('http');return r.text()}),8000);
-    }).then(function(h){
+    /* الشبكة الأول: النسخة الجديدة توصل من أول فتحة. الكاش بس لو النت قطع. */
+    withTimeout(fetch(u,{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw new Error('http');return r.text()}),3500)
+    .catch(function(){return cached(u)})
+    .then(function(h){if(!h||h.indexOf('<html')<0)throw new Error('empty');return h})
+    .then(function(h){
       if(!h||h.indexOf('<html')<0)throw new Error('empty');
       var abs=new URL(DIR,location.href).href;
       if(h.indexOf('<base target="_top">')>=0)h=h.replace('<base target="_top">','<base href="'+abs+'" target="_top">');
