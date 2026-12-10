@@ -1,6 +1,7 @@
 /* بيحمّل كود رايق من جزئين وبيشغّله كملف واحد، عشان الترتيب يفضل زي الأصل بالظبط.
-   الأولوية دايمًا للكاش المحلي: أول رسم مايستناش النت خالص، وفيه مهلة صلبة لأي تحميل. */
+   الشبكة الأول ورقم نسخة في اللينك: أي نشر جديد بيوصل على طول، والكاش بديل لو النت قطع. */
 (function(){
+  var VER='16';
   var TIMEOUT=6000;
   function withTimeout(p,ms,label){
     return new Promise(function(res,rej){
@@ -13,13 +14,11 @@
     return caches.match(u,{ignoreSearch:true}).then(function(r){return r?r.text():null}).catch(function(){return null});
   }
   function get(u){
-    return fromCache(u).then(function(t){
-      if(t)return t;
-      return withTimeout(fetch(u,{cache:'force-cache'}),TIMEOUT,u).then(function(r){
-        if(!r||!r.ok)throw new Error('http:'+u);
-        return r.text();
-      });
-    });
+    var vu=u+'?v='+VER;
+    return withTimeout(fetch(vu,{cache:'no-store'}).then(function(r){
+      if(!r||!r.ok)throw new Error('http:'+vu);
+      return r.text();
+    }),TIMEOUT,u).catch(function(){return fromCache(u)});
   }
   function showErr(){
     var m=document.getElementById('bootmsg');
@@ -30,6 +29,7 @@
   }
   function run(){
     Promise.all([get('app-a.js'),get('app-b.js')]).then(function(t){
+      if(!t[0]||!t[1])throw new Error('empty-module');
       var m=document.getElementById('bootmsg');if(m&&m.parentNode)m.parentNode.removeChild(m);
       (0,eval)(t[0]+t[1]);
     }).catch(function(e){
