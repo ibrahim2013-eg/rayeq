@@ -53,13 +53,9 @@
   function getToken(ok,fail){
     if(tok&&tokExp>Date.now()){ok(tok);return}
     if(!navigator.onLine){fail({message:'offline'});return}
-    if(needAuth&&!authBusy){fail({message:'auth'});return}
-    waiters.push({ok:ok,fail:fail});
-    requestTok(false);
+    needAuth=true;fail({message:'auth'});
   }
   window.__rayeqSignIn=function(){requestTok(true)};
-  setInterval(function(){if(tok&&tokExp-Date.now()<300000&&!needAuth&&!authBusy&&navigator.onLine)requestTok(false)},60000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&(!tok||tokExp<=Date.now())&&!authBusy&&navigator.onLine)requestTok(false)});
 
   function api(method,path,body,ok,fail,retried){
     getToken(function(t){
@@ -141,7 +137,7 @@
     var real=(fn==='getAll'||fn==='getTrack'||fn==='getWt'||fn==='getBoot'||fn==='save'||fn==='saveTrack'||fn==='saveWt');
     if(!real){ok({ok:false,err:'unsupported'});return}
     inflight++;paint();
-    run(fn,args,function(r){inflight--;lastOk=Date.now();lastErr=0;paint();ok(r)},function(e){inflight--;lastErr=Date.now();paint();fail(e)});
+    run(fn,args,function(r){inflight--;lastOk=Date.now();lastErr=0;paint();ok(r)},function(e){inflight--;if(!(e&&e.message==='auth'))lastErr=Date.now();paint();fail(e)});
   }
   function call(fn,args,ok,fail){callOne(fn,args,ok,fail)}
 
@@ -210,7 +206,7 @@
     var p=pendCount();
     if(inflight){setPill('⏳ بيزامن…');return}
     if(off){setPill(p?('📴 أوفلاين · '+ar(p)+' تعديل مستني النت'):'📴 أوفلاين، شغال عادي');return}
-    if(needAuth){setPill('🔑 دوس هنا وسجّل دخول جوجل عشان المزامنة ترجع. تعديلاتك محفوظة'+(p?(' ('+ar(p)+' مستني)'):''),true);return}
+    if(needAuth||!tok){setPill('');return}
     if(p){setPill('⏳ '+ar(p)+' تعديل مستني النت');return}
     if(lastErr&&(!lastOk||lastErr>lastOk)){setPill('⚠️ مش قادر يوصل للسيرفر، تعديلاتك محفوظة');return}
     if(lastOk&&Date.now()-lastOk<9000){
@@ -220,6 +216,7 @@
     }
     setPill('');
   }
+  try{var stl=document.createElement('style');stl.textContent='#nav{position:relative;z-index:100001;flex:none}#main{min-height:0}';document.head.appendChild(stl)}catch(e){}
   setInterval(paint,1500);
   window.addEventListener('online',paint);
   window.addEventListener('offline',paint);
