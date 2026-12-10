@@ -1,7 +1,7 @@
 /* رايق - جسر التشغيل من غير نت: بيخلي الأبلكيشن يكلّم نفس سيرفر جوجل القديم، وبيوضح حالة المزامنة */
 (function(){
-  var EXEC='https://script.google.com/macros/s/AKfycbxPD4X07gvaFG4ZS3tauKPZAjpXO6INi82TourQy5X6kEqsOvp9jU6A6rScLT_Ft81QIw/exec';
-  var KEY='096d51a6ddf070c97a234917';
+  var EXEC='';
+  var KEY='';
   var MAXURL=3600, TIMEOUT=12000;
   var MODS={Contacts:['m-contacts.html'],Pharm:['m-pharm.p1','m-pharm.p2','m-pharm.p3']};
   window.__EXEC=EXEC;
@@ -90,7 +90,7 @@
     }});
   }
   window.google=window.google||{};
-  window.google.script={run:chain(null,null),host:{close:function(){}},url:{getLocation:function(f){try{f({parameter:{}})}catch(e){}}}};
+  if(EXEC){window.google.script={run:chain(null,null),host:{close:function(){}},url:{getLocation:function(f){try{f({parameter:{}})}catch(e){}}}};}
 
   function pendCount(){
     var n=0;
