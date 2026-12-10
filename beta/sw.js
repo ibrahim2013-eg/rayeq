@@ -1,4 +1,4 @@
-var C='rayeq-app-v10';
+var C='rayeq-app-v11';
 var F=['./','index.html','sync.js','app-a.js','app-b.js','app-load.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest','../icon-192.png','../icon-512.png','../icon-maskable-512.png','../icon-180.png'];
 function grab(c,u){
   return fetch(new Request(u,{cache:'reload'})).then(function(r){
