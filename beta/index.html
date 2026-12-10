@@ -857,14 +857,15 @@ window.TABLAB={goals:'أهدافي'};
     h+='</div></div>';
     return h;
   }
-  function bakRec(){try{if(typeof S!=='undefined'&&S.items)return S.items['qanet_bak']||null}catch(e){}return null}
+  function bakRec(){try{var A=window.S;if(A&&A.items)return A.items['qanet_bak']||null}catch(e){}return null}
   function bakState(){var b=bakRec();if(!b||!b.at)return 'لسه مفيش نسخة اتحفظت.';try{return 'آخر نسخة: '+arDate(new Date(b.at).toISOString().slice(0,10))+' · '+ar((b.recs||[]).length)+' سجل'}catch(e){return 'فيه نسخة محفوظة.'}}
   function toastQ(m){try{var g=document.getElementById('toast'),x=document.getElementById('tmsg');if(g&&x){x.textContent=m;g.style.display='flex';clearTimeout(window.__qt);window.__qt=setTimeout(function(){g.style.display='none'},4000)}}catch(e){}}
   function backupNow(manual){
     try{
-      if(typeof put!=='function'||typeof S==='undefined'||!S.items){if(manual)toastQ('مش قادر أوصل للشيت دلوقتي');return false}
+      var P=window.put,A=window.S;
+      if(typeof P!=='function'||!A||!A.items){if(manual)toastQ('مش قادر أوصل للشيت دلوقتي');return false}
       var d=load();
-      put({id:'qanet_bak',k:'cats',t:'qanet backup',cr:1,del:0,done:0,at:Date.now(),recs:d.recs,cf:cfg()});
+      P({id:'qanet_bak',k:'cats',t:'qanet backup',cr:1,del:0,done:0,at:Date.now(),recs:d.recs,cf:cfg()});
       if(manual)toastQ('اتعملت نسخة احتياطية في الشيت ✅');
       return true;
     }catch(e){if(manual)toastQ('مش قادر أعمل نسخة دلوقتي');return false}
