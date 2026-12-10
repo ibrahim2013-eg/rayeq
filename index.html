@@ -65,7 +65,7 @@
   function show(){if(done)return;done=true;f.classList.add('on');s.classList.add('hide');alt.style.display='none';
     setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},400);}
   f.addEventListener('load',function(){document.documentElement.setAttribute('data-t-frame',Math.round(performance.now()));show();});
-  setTimeout(show,1800);
+  setTimeout(show,4000);
   setTimeout(function(){if(!done){alt.style.display='block';}},15000);
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 
