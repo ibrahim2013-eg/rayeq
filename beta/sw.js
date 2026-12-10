@@ -1,4 +1,4 @@
-var C='rayeq-app-v5';
+var C='rayeq-app-v6';
 var F=['./','index.html','sync.js','app-a.js','app-b.js','app-load.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest','../icon-192.png','../icon-512.png','../icon-maskable-512.png','../icon-180.png'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
@@ -8,7 +8,7 @@ self.addEventListener('install',function(e){
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){
-    return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}));
+    return Promise.all(ks.filter(function(k){return k!==C&&k.indexOf('rayeq-app-')===0}).map(function(k){return caches.delete(k)}));
   }).then(function(){return self.clients.claim()}));
 });
 self.addEventListener('fetch',function(e){
