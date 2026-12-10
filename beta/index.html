@@ -837,10 +837,14 @@ window.TABLAB={goals:'أهدافي'};
     var mx=1;bars.forEach(function(b){if(b.v>mx)mx=b.v});
     var av=Math.round(sum/N),pv=Math.round(prevSum/N),pct=pv>0?Math.round((av-pv)/pv*100):0;
     var pctTxt;
-    if(pv>0){pctTxt=(pct===0?'زي الـ٧ اللي قبلهم':((pct>0?'▲ +':'▼ ')+ar(Math.abs(pct))+'٪ عن الـ٧ اللي قبلهم'))}
-    else{pctTxt=(av>0?'أول أسبوع فيه قراءة':'لسه مفيش قراءة')}
+    if(pv>0){
+      if(pct===0)pctTxt='زي الـ٧ اللي قبلهم';
+      else if(pct>500)pctTxt='أكتر من ٥ أضعاف الـ٧ اللي قبلهم';
+      else if(pct<-80)pctTxt='أقل بكتير من الـ٧ اللي قبلهم';
+      else pctTxt=(pct>0?'▲ +':'▼ ')+ar(Math.abs(pct))+'٪ عن الـ٧ اللي قبلهم';
+    }else{pctTxt=(av>0?'الـ٧ اللي قبلهم مكانش فيهم قراءة':'لسه مفيش قراءة')}
     var h='<div class="sec"><b>متوسط الآيات في الليلة · آخر ٧ ليالي</b></div><div class="qc">';
-    h+='<div style="display:flex;align-items:baseline;gap:8px"><div style="font-size:24px;font-weight:800;color:#fff">'+num(av)+'</div><div style="font-size:12.5px;color:#9aa3b8">آية في الليلة (متوسط)</div></div>';
+    h+='<div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap"><span style="font-size:12.5px;color:#9aa3b8">متوسط الـ٧ ليالي</span><span style="font-size:24px;font-weight:800;color:#fff">'+num(av)+'</span><span style="font-size:12.5px;color:#9aa3b8">آية في الليلة</span></div>';
     h+='<div style="font-size:12.5px;margin-top:2px;color:'+(pv>0&&pct>0?'#4abe78':(pv>0&&pct<0?'#e05050':'#9aa3b8'))+'">'+pctTxt+'</div>';
     h+='<div style="display:flex;align-items:flex-end;gap:6px;height:104px;margin-top:12px">';
     bars.forEach(function(b){
