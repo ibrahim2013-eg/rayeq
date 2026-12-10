@@ -138,6 +138,9 @@
   window.addEventListener('offline',paint);
   document.addEventListener('DOMContentLoaded',paint);
 
+  window.addEventListener('beforeinstallprompt',function(e){try{e.preventDefault()}catch(_){}
+    window.__bip=e;try{localStorage.setItem('rayeq.bip',String(Date.now()))}catch(_){}
+  });
   if('serviceWorker' in navigator){
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
   }
