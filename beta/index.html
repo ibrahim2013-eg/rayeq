@@ -672,6 +672,7 @@ window.TABLAB={goals:'أهدافي'};
             {n:'مقنطر',bg:'#210e2b',bg2:'#492d52',ac:'#c070e0',lo:1000,hi:1e9}];
   function rank(n){for(var i=0;i<4;i++)if(n>=RANK[i].lo&&n<=RANK[i].hi)return i;return 0}
   function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+  function nightsW(n){if(!n)return 'صفر';if(n===1)return 'ليلة واحدة';if(n===2)return 'ليلتان';var W=['','','','ثلاث ليالٍ','أربع ليالٍ','خمس ليالٍ','ست ليالٍ','سبع ليالٍ','ثماني ليالٍ','تسع ليالٍ','عشر ليالٍ'];return n<=10?W[n]:ar(n)+' ليلة'}
   function num(x){return ar(Number(x).toLocaleString('en-US')).replace(/,/g,'٬')}
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{"recs":[]}')}catch(e){return {recs:[]}}}
   function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
@@ -809,9 +810,9 @@ window.TABLAB={goals:'أهدافي'};
     var avg=ks.length?Math.round(sum/ks.length):0;
     var h='<div class="qtop"><b>🌙 قيام الليل</b><button class="qx" id="qcl">اقفل</button></div>';
     if(view==='home'){
-      h+='<div class="moon"></div><h1>قانت</h1><div class="tag">رفيقك في قيام الليل</div>';
+      h+='<svg viewBox="0 0 200 200" width="152" height="152" aria-hidden="true" style="display:block;margin:10px auto 14px;filter:drop-shadow(0 0 20px rgba(190,215,255,.32))"><defs><radialGradient id="qmg" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#ffffff"/><stop offset=".38" stop-color="#f3f5fa"/><stop offset=".66" stop-color="#d8dde9"/><stop offset=".86" stop-color="#aab4c7"/><stop offset="1" stop-color="#6b7487"/></radialGradient><radialGradient id="qcr"><stop offset="0" stop-color="#7d879b" stop-opacity=".5"/><stop offset=".62" stop-color="#98a3b6" stop-opacity=".28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient><filter id="qbl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter></defs><circle cx="100" cy="100" r="90" fill="url(#qmg)"/><g filter="url(#qbl)" opacity=".45"><ellipse cx="72" cy="66" rx="33" ry="25" fill="#8e9ab0"/><ellipse cx="130" cy="122" rx="28" ry="20" fill="#8e9ab0"/><ellipse cx="112" cy="46" rx="19" ry="14" fill="#93a0b6"/></g><g opacity=".65"><circle cx="78" cy="88" r="11" fill="url(#qcr)"/><circle cx="78" cy="88" r="11" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".9"/><circle cx="118" cy="72" r="7" fill="url(#qcr)"/><circle cx="118" cy="72" r="7" fill="none" stroke="rgba(255,255,255,.4)" stroke-width=".8"/><circle cx="64" cy="118" r="6" fill="url(#qcr)"/><circle cx="132" cy="106" r="9" fill="url(#qcr)"/><circle cx="132" cy="106" r="9" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".8"/><circle cx="100" cy="140" r="5" fill="url(#qcr)"/><circle cx="96" cy="58" r="4.5" fill="url(#qcr)"/><circle cx="58" cy="80" r="4" fill="url(#qcr)"/><circle cx="140" cy="136" r="4" fill="url(#qcr)"/><circle cx="112" cy="92" r="3.5" fill="url(#qcr)"/></g><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/></svg><h1>قانت</h1><div class="tag">رفيقك في قيام الليل</div>';
       h+='<div class="qc"><div class="row2"><div><div class="lab">سلسلة الاستمرارية</div><div class="qbig">🔥 '+ar(s.cur)+'</div></div><div><div class="lab">الليلة الماضية</div><div class="qbig">'+num(last)+'</div></div></div></div>';
-      h+='<div class="r3"><div><div class="lab">متوسط الحالة</div><div class="v" style="color:'+(ks.length?RANK[rank(avg)].ac:'#9aa3b8')+'">'+(ks.length?RANK[rank(avg)].n:'—')+'</div></div><div><div class="lab">أفضل ليلة</div><div class="v">'+num(best)+'</div></div><div><div class="lab">سلسلة عدم الغفلة</div><div class="v">'+(s.bestG?ar(s.bestG)+'<span style="font-size:12px;font-weight:700;color:#9aa3b8"> ليالٍ</span>':'٠')+'</div></div></div>';
+      h+='<div class="r3"><div><div class="lab">متوسط الحالة</div><div class="v" style="color:'+(ks.length?RANK[rank(avg)].ac:'#9aa3b8')+'">'+(ks.length?RANK[rank(avg)].n:'—')+'</div></div><div><div class="lab">أفضل ليلة</div><div class="v">'+num(best)+'</div></div><div><div class="lab">سلسلة عدم الغفلة</div><div class="v" style="font-size:15px;line-height:1.5">'+nightsW(s.bestG)+'</div></div></div>';
       h+='<div class="sec"><b>أحدث السجلات</b><button id="qall">عرض الكل</button></div>';
       var rs=d.recs.slice(-5).reverse();
       if(!rs.length)h+='<div class="rec"><div class="t">لسه مفيش سجلات</div><div class="rg">اضغط «+ سجل» وابدأ بآية واحدة. القليل الدائم أحب إلى الله.</div></div>';
@@ -842,10 +843,11 @@ window.TABLAB={goals:'أهدافي'};
     }else{
       var all=d.recs.reduce(function(a,r){return a+tot(r)},0);
       h+='<div class="qc"><div class="lab">إجمالي الآيات</div><div class="qbig">'+num(all)+'</div></div>';
-      h+='<div class="r3"><div><div class="lab">إجمالي الليالي</div><div class="v">'+ar(s.days)+'</div></div><div><div class="lab">أطول سلسلة</div><div class="v">🔥 '+ar(s.best)+'</div></div><div><div class="lab">أطول عدم غفلة</div><div class="v">'+(s.bestG?ar(s.bestG)+'<span style="font-size:12px;font-weight:700;color:#9aa3b8"> ليالٍ</span>':'٠')+'</div></div></div>';
+      h+='<div class="r3"><div><div class="lab">إجمالي الليالي</div><div class="v">'+ar(s.days)+'</div></div><div><div class="lab">أطول سلسلة</div><div class="v">🔥 '+ar(s.best)+'</div></div><div><div class="lab">أطول عدم غفلة</div><div class="v" style="font-size:15px;line-height:1.5">'+nightsW(s.bestG)+'</div></div></div>';
       var totals=[0,0,0,0];ks.forEach(function(k){totals[rank(s.byDay[k])]++});
       h+='<div class="sec"><b>توزيع المراتب</b></div><div class="qc">';
       for(var i=3;i>=0;i--){
+        if(!totals[i])continue;
         var pc=ks.length?Math.round(totals[i]/ks.length*100):0;
         h+='<div class="cnt"><span style="width:74px;font-size:12.5px;color:'+RANK[i].ac+'">'+RANK[i].n+'</span><span class="bar"><i style="width:'+pc+'%;background:'+RANK[i].ac+'"></i></span><span dir="rtl" style="min-width:78px;text-align:left;font-size:12.5px;color:#a9b2c6;white-space:nowrap">'+ar(totals[i])+' يوم · '+ar(pc)+'٪</span></div>';
       }
