@@ -538,3 +538,26 @@ Promise.all(p).then(function(){setTimeout(function(){location.reload()},900)})};
 </script>
 </body>
 </html>
+
+<script>
+/* إصلاح مؤقت: اسم «أهدافي» في مربع الشاشة الرئيسية، وكارت «النسخة الأوفلاين» القديم
+   اللي كان بيحاول ينادي دالة مش موجودة على اللينك الجديد فيطلع «مجهزتش» وبيعرض لينك خام. */
+window.TABLAB={goals:'أهدافي'};
+(function(){
+  function fix(){
+    var dl=document.getElementById('hm-dl');if(!dl)return;
+    var card=dl.closest?dl.closest('.hmc'):null;if(!card)return;
+    if(card.getAttribute('data-fx'))return;card.setAttribute('data-fx','1');
+    var link=card.querySelector('.hmu');if(link&&link.parentNode)link.parentNode.removeChild(link);
+    var row=dl.parentNode;if(row&&row.parentNode)row.parentNode.removeChild(row);
+    var drv=card.querySelector('[data-offmain]');if(drv&&drv.parentNode)drv.parentNode.removeChild(drv);
+    var m=document.createElement('div');m.style.cssText='color:#6B6880;font-size:14px;line-height:1.9;padding-top:4px';
+    m.textContent='التطبيق بيشتغل أوفلاين لوحده، مفيش حاجة تحمّلها.';card.appendChild(m);
+  }
+  function boot(){
+    fix();
+    try{var mo=new MutationObserver(fix);mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
