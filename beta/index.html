@@ -315,6 +315,43 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
 .hmu{font-size:11px;margin-top:5px;line-height:1.35}
 .hmr{margin-top:6px;gap:6px}
 .hmr button,.hmr .hma{font-size:13.5px!important;padding:9px 6px!important;border-radius:12px!important}
+
+.glt{font-size:20px;font-weight:800;color:#2B2A3A;margin:2px 0 8px;text-align:center}
+.gsub{display:flex;gap:8px;margin:0 0 10px}
+.gst{flex:1;border:1px solid #DAD5F0;background:#fff;border-radius:14px;padding:11px 4px;font:inherit;font-size:14px;font-weight:700;color:#4B3F9E}
+.gst.on{background:#6C5CE7;color:#fff;border-color:#6C5CE7}
+.gcard{background:#FBF3E2;border:1px solid #E8D9B8;border-radius:22px;padding:18px 14px;text-align:center;box-shadow:0 2px 10px #0001}
+.gtot{font-size:54px;font-weight:800;color:#3A2E17;line-height:1.15}
+.glab{font-size:14px;color:#7A6A4A;font-weight:600;margin-top:2px}
+.gtd{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px dashed #E0CFA9;font-size:15px;color:#5A4B2E;font-weight:600}
+.gtd b{color:#2E7D5B}
+.gmult{display:flex;gap:6px;margin:12px 0 8px}
+.gm{flex:1;border:1px solid #DAD5F0;background:#fff;border-radius:12px;padding:10px 0;font:inherit;font-size:15px;font-weight:700;color:#4B3F9E}
+.gm.on{background:#EFEBFC;border-color:#6C5CE7;box-shadow:inset 0 0 0 1px #6C5CE7}
+.gbig{width:100%;border:0;border-radius:20px;padding:22px;font:inherit;font-size:26px;font-weight:800;background:#2E7D5B;color:#fff;box-shadow:0 3px 12px #2E7D5B44}
+.gq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.gq button{border:0;border-radius:14px;padding:14px 2px;font:inherit;font-size:15px;font-weight:700;background:#EFEBFC;color:#4B3F9E}
+.gsync{margin-top:12px;text-align:center;font-size:13px;color:#6B6880;line-height:1.7}
+.gsync.ok{color:#1F5E3C;font-weight:700}
+.gnote{background:#fff;border-radius:14px;padding:11px 12px;margin-top:10px;font-size:13.5px;color:#3A3552;line-height:1.8;box-shadow:0 1px 4px #0001}
+.gday{display:flex;justify-content:space-between;font-size:14.5px;color:#3A3552}
+.gbar{height:6px;background:#EFEBFC;border-radius:4px;overflow:hidden;margin-top:5px}
+.gbar i{display:block;height:100%;background:#2E7D5B}
+
+#qf{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:60;border:0;border-radius:16px;padding:11px 15px;font:inherit;font-size:14px;font-weight:800;background:#3A3552;color:#fff;box-shadow:0 4px 14px #0003}
+.qv{background:#fff;border-radius:16px;padding:14px;margin:8px 0;box-shadow:0 1px 4px #0001}
+.qh{font-size:17px;font-weight:800;color:#2B2A3A;margin-bottom:6px}
+.qs{font-size:14px;color:#5A5670;line-height:1.9}
+.qstep{display:flex;gap:10px;align-items:flex-start;background:#F4F1FE;border-radius:14px;padding:11px 12px;margin:8px 0;font-size:15px;color:#2B2A3A;line-height:1.7}
+.qstep b{background:#6C5CE7;color:#fff;border-radius:10px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+.qbtn{width:100%;border:0;border-radius:16px;padding:16px;font:inherit;font-size:18px;font-weight:800;background:#2E7D5B;color:#fff;margin-top:10px}
+.qrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.qrow button{flex:1;min-width:64px;border:1px solid #DAD5F0;background:#fff;border-radius:12px;padding:11px 4px;font:inherit;font-size:14px;font-weight:700;color:#3A3552}
+.qrow button.on{background:#6C5CE7;color:#fff;border-color:#6C5CE7}
+.qmin{font-size:12.5px;color:#8C88A3;text-align:center;margin-top:10px;line-height:1.8}
+.qtask{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;color:#3A3552;line-height:1.8;margin:5px 0}
+.qtask i{color:#2E7D5B;font-style:normal;font-weight:800}
+.qnote{background:#FFF6E2;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13.5px;color:#5A4B2E;line-height:1.8}
 </style>
 <style>
 .gi{width:30px;height:36px;flex:none;border:0;background:none;font-size:16px;padding:0;line-height:1}
@@ -345,6 +382,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
     <button data-t="when"><span>📅</span>تو دو ليست</button>
     
     <button data-t="hab"><span>🌿</span>العادات<br>اليومية</button>
+    <button data-t="goals"><span>🎯</span>أهدافي</button>
     <button data-t="where"><span>📍</span>أماكن</button>
     
     <button data-t="ppl"><span>📇</span>جهات</button>
@@ -353,8 +391,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
     <button data-t="wt"><span>⚖️</span>الوزن</button>
   </div>
 </div>
+  <button id="qf" type="button">⏸ وقفة</button>
 <div id="toast"><div id="tmsg"></div><button id="tund">تراجع</button></div>
 
+
+<div class="ov" id="qov"><div class="sheet">
+  <div class="qh" style="font-size:20px">⏸ وقفة</div>
+  <div class="qs">لو حاسس إنك هتفتح، اعمل الخطوات دي بالترتيب. ٩٠ ثانية وبتعدي.</div>
+  <div class="qstep"><b>١</b><span>قوم واقف من مكانك. ٥ ثواني، الجسم الأول.</span></div>
+  <div class="qstep"><b>٢</b><span>مية باردة أو اغسل وشك بمية ساقعة.</span></div>
+  <div class="qstep"><b>٣</b><span>اطلع من الأوضة وامشي ٦٠ خطوة.</span></div>
+  <div class="qstep"><b>٤</b><span>قول لنفسك: «أنا مش محتاجها، أنا تعبان».</span></div>
+  <button class="qbtn" id="qok" type="button">عدّت ✓</button>
+  <button class="back" id="qclose" type="button" style="width:100%;margin-top:8px;padding:12px">إغلاق</button>
+</div></div>
+<div class="ov" id="qlov"><div class="sheet">
+  <div class="qh" id="ql-t">تسجيل</div>
+  <div class="qs">دقيقة واحدة. البيانات دي على جهازك ومخزنك إنت بس.</div>
+  <div class="lbl">شدة الرغبة</div><div class="qrow" id="ql-i"></div>
+  <div class="lbl">الحالة قبلها</div><div class="qrow" id="ql-s"></div>
+  <div class="lbl">الباب</div><div class="qrow" id="ql-g"></div>
+  <div class="btns" style="margin-top:12px"><button class="btn b-done" id="ql-won" type="button">عدّت ✓</button><button class="btn b-later" id="ql-slip" type="button">وقعت</button></div>
+  <button class="back" id="ql-x" type="button" style="width:100%;margin-top:8px;padding:12px">إغلاق</button>
+</div></div>
 <div class="ov" id="hq"><div class="sheet">
   <div class="lbl" id="hq-t">عادة جديدة</div><input id="hq-n" maxlength="40" placeholder="مثلًا: السهر على الموبايل">
   <div class="btns" style="margin-top:8px"><button class="btn b-done" id="hq-ok">حفظ</button><button class="btn b-later" id="hq-del">مسح 🗑</button></div>
