@@ -1,9 +1,17 @@
-var C='rayeq-app-v12';
+/* رايق — أوفلاين أول. أول رسم بييجي من الكاش على طول، والسيرفر بيتحدث في الخلفية. */
+var C='rayeq-app-v13';
 var F=['./','index.html','sync.js','app-a.js','app-b.js','app-load.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest','../icon-192.png','../icon-512.png','../icon-maskable-512.png','../icon-180.png'];
+/* NET: 'ok' عادي · 'off' السيرفر مش متاح · 'slow' السيرفر بطيء — للاختبار بس */
+var NET='ok';
+self.addEventListener('message',function(e){var d=e.data||{};if(d&&d.rayeqNet){NET=d.rayeqNet}});
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function grab(c,u){
   return fetch(new Request(u,{cache:'reload'})).then(function(r){
     if(r&&r.ok)return c.put(u,r.clone());
   }).catch(function(){});
+}
+function offlinePage(){
+  return new Response('<!doctype html><html lang="ar" dir="rtl"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#F3F0FA;color:#2B2A3A;font:17px system-ui,Tahoma;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center;padding:24px;line-height:2">📴 مفيش نت ومفيش نسخة محفوظة.<br>افتح رايق لما النت يرجع.</body></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}});
 }
 self.addEventListener('install',function(e){
   self.skipWaiting();
@@ -22,16 +30,26 @@ self.addEventListener('activate',function(e){
 });
 self.addEventListener('fetch',function(e){
   var u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
+  if(e.request.method!=='GET')return;
+  if(u.hostname==='script.google.com'||u.hostname==='script.googleusercontent.com'){
+    if(NET==='off'){e.respondWith(Promise.reject(new Error('server-unreachable')));return}
+    if(NET==='slow'){e.respondWith(sleep(20000).then(function(){return fetch(e.request)}));return}
+    return;
+  }
+  if(u.origin!==self.location.origin)return;
   if(e.request.mode==='navigate'){
-    e.respondWith(fetch(e.request).then(function(res){
-      if(res&&res.ok){
-        var cp=res.clone();
-        caches.open(C).then(function(c){c.put('index.html',cp)}).catch(function(){});
-      }
-      return res;
-    }).catch(function(){
-      return caches.open(C).then(function(c){return c.match('index.html',{ignoreSearch:true})});
+    e.respondWith(caches.open(C).then(function(c){
+      return c.match('index.html',{ignoreSearch:true}).then(function(hit){
+        var net=fetch(e.request).then(function(res){
+          if(res&&res.ok){var cp=res.clone();c.put('index.html',cp).catch(function(){})}
+          return res;
+        }).catch(function(){return null});
+        if(hit)return hit;
+        return net.then(function(res){
+          if(res)return res;
+          return c.match('index.html',{ignoreSearch:true}).then(function(h2){return h2||offlinePage()});
+        });
+      });
     }));
     return;
   }
