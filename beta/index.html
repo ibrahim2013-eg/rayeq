@@ -661,5 +661,176 @@ window.TABLAB={goals:'أهدافي'};
 })();
 
 </script>
+<script>
+(function(){
+  if(window.__RYQ_QANET)return;window.__RYQ_QANET=1;
+  var KEY='rayeq_qanet_v1';
+  var S=[['الفاتحة',7],['البقرة',286],['آل عمران',200],['النساء',176],['المائدة',120],['الأنعام',165],['الأعراف',206],['الأنفال',75],['التوبة',129],['يونس',109],['هود',123],['يوسف',111],['الرعد',43],['إبراهيم',52],['الحجر',99],['النحل',128],['الإسراء',111],['الكهف',110],['مريم',98],['طه',135],['الأنبياء',112],['الحج',78],['المؤمنون',118],['النور',64],['الفرقان',77],['الشعراء',227],['النمل',93],['القصص',88],['العنكبوت',69],['الروم',60],['لقمان',34],['السجدة',30],['الأحزاب',73],['سبأ',54],['فاطر',45],['يس',83],['الصافات',182],['ص',88],['الزمر',75],['غافر',85],['فصلت',54],['الشورى',53],['الزخرف',89],['الدخان',59],['الجاثية',37],['الأحقاف',35],['محمد',38],['الفتح',29],['الحجرات',18],['ق',45],['الذاريات',60],['الطور',49],['النجم',62],['القمر',55],['الرحمن',78],['الواقعة',96],['الحديد',29],['المجادلة',22],['الحشر',24],['الممتحنة',13],['الصف',14],['الجمعة',11],['المنافقون',11],['التغابن',18],['الطلاق',12],['التحريم',12],['الملك',30],['القلم',52],['الحاقة',52],['المعارج',44],['نوح',28],['الجن',28],['المزمل',20],['المدثر',56],['القيامة',40],['الإنسان',31],['المرسلات',50],['النبأ',40],['النازعات',46],['عبس',42],['التكوير',29],['الانفطار',19],['المطففين',36],['الانشقاق',25],['البروج',22],['الطارق',17],['الأعلى',19],['الغاشية',26],['الفجر',30],['البلد',20],['الشمس',15],['الليل',21],['الضحى',11],['الشرح',8],['التين',8],['العلق',19],['القدر',5],['البينة',8],['الزلزلة',8],['العاديات',11],['القارعة',11],['التكاثر',8],['العصر',3],['الهمزة',9],['الفيل',5],['قريش',4],['الماعون',7],['الكوثر',3],['الكافرون',6],['النصر',3],['المسد',5],['الإخلاص',4],['الفلق',5],['الناس',6]];
+  var RANK=[{n:'غافل',bg:'#2b0505',bg2:'#4a0e0e',ac:'#e05050',lo:0,hi:9},
+            {n:'غير غافل',bg:'#05122b',bg2:'#0e2a4a',ac:'#4a90e0',lo:10,hi:99},
+            {n:'قانت',bg:'#052b14',bg2:'#114a28',ac:'#4abe78',lo:100,hi:999},
+            {n:'مقنطر',bg:'#210e2b',bg2:'#492d52',ac:'#c070e0',lo:1000,hi:1e9}];
+  function rank(n){for(var i=0;i<4;i++)if(n>=RANK[i].lo&&n<=RANK[i].hi)return i;return 0}
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+  function num(x){return ar(Number(x).toLocaleString('en-US'))}
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{"recs":[]}')}catch(e){return {recs:[]}}}
+  function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+  function cnt(s,a1,s2,a2){
+    if(s2<s1)return 0;
+    if(s1===s2)return Math.max(0,a2-a1+1);
+    var n=S[s1-1][1]-a1+1;
+    for(var i=s1;i<s2-1;i++)n+=S[i][1];
+    return n+a2;
+  }
+  function tot(r){
+    var n=0;
+    (r.segs||[]).forEach(function(g){n+=cnt(g[0],g[1],g[2],g[3])});
+    (r.full||[]).forEach(function(s){n+=S[s-1][1]});
+    return n;
+  }
+  function lastNight(d){return d.recs.length?tot(d.recs[d.recs.length-1]):0}
+  function today(){var t=new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
+  function hij(iso){try{return new Date(iso+'T12:00:00').toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'})}catch(e){return iso}}
+  function recsOn(d,dd){return d.recs.filter(function(r){return r.d===dd})}
+  function streaks(d){
+    var byDay={};d.recs.forEach(function(r){byDay[r.d]=(byDay[r.d]||0)+tot(r)});
+    var days=Object.keys(byDay).sort();
+    var best=0,run=0,prev=null,bestG=0,runG=0,prevG=null;
+    days.forEach(function(dd){
+      var t=new Date(dd+'T12:00:00').getTime();
+      if(prev!==null&&t-prev===86400000)run++;else run=1;
+      prev=t;if(run>best)best=run;
+      if(byDay[dd]>=10){if(prevG!==null&&t-prevG===86400000)runG++;else runG=1;prevG=t;if(runG>bestG)bestG=runG}
+    });
+    var cur=0;
+    if(days.length){
+      var lt=new Date(days[days.length-1]+'T12:00:00').getTime(),td=new Date(today()+'T12:00:00').getTime();
+      if((td-lt)/86400000<=1){cur=1;for(var i=days.length-1;i>0;i--){var a=new Date(days[i]+'T12:00:00').getTime(),b=new Date(days[i-1]+'T12:00:00').getTime();if(a-b===86400000)cur++;else break}}
+    }
+    return {cur:cur,best:best,bestG:bestG,days:days.length,byDay:byDay};
+  }
+  var st=document.createElement('style');
+  st.textContent=['#qn{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;overflow:auto;background:#050810;color:#e8e6e1;font-family:system-ui,Tahoma,Arial;padding:14px 14px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}','#qn.on{display:flex}','#qn .qtop{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}','#qn .qtop b{font-size:17px;color:#c8a96e}','#qn .qx{border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#e8e6e1;font:800 14px system-ui;padding:9px 14px}','#qn .moon{width:104px;height:104px;border-radius:50%;margin:6px auto 10px;background:radial-gradient(circle at 34% 30%,#f4f7ff,#c9d3e6 45%,#8f9cb8 70%,#5d6880 100%);box-shadow:0 0 44px 12px rgba(200,220,255,.18)}','#qn h1{text-align:center;font-size:34px;margin:0;color:#fff}','#qn .tag{text-align:center;color:#9aa3b8;font-size:13.5px;margin:6px 0 14px}','#qn .card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:14px}','#qn .row2{display:flex;align-items:stretch}','#qn .row2>div{flex:1;text-align:center}','#qn .row2>div+div{border-right:1px solid rgba(255,255,255,.12)}','#qn .lab{color:#9aa3b8;font-size:12.5px;margin-bottom:6px}','#qn .big{font-size:26px;font-weight:800;color:#fff}','#qn .r3{display:flex;gap:8px;margin-top:10px}','#qn .r3>div{flex:1;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:10px 8px;text-align:center}','#qn .r3 .v{font-size:19px;font-weight:800;margin-top:4px}','#qn .sec{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}','#qn .sec b{font-size:15.5px}','#qn .sec button{border:0;background:transparent;color:#c8a96e;font:700 13px system-ui}','#qn .rec{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:12px;margin-bottom:8px}','#qn .rec .t{color:#9aa3b8;font-size:12px}','#qn .rec .n{font-size:20px;font-weight:800;margin:2px 0}','#qn .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;margin-top:6px}','#qn .rg{color:#a9b2c6;font-size:12.5px;margin-top:6px}','#qn .qbar{display:flex;gap:8px;margin:12px 0 4px}','#qn .qbar button{flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cfd6e6;font:800 13px system-ui;border-radius:14px;padding:11px 0}','#qn .qbar button.on{background:rgba(255,255,255,.16);color:#fff}','#qn select,#qn input[type=number],#qn input[type=date]{width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:14px;padding:11px;font:15px system-ui;margin-top:6px}','#qn label{color:#9aa3b8;font-size:12.5px;display:block;margin-top:10px}','#qn .two{display:flex;gap:8px}','#qn .two>div{flex:1}','#qn .go{width:100%;margin-top:14px;border:0;border-radius:18px;padding:16px;font:800 17px system-ui;color:#04140a;background:#4abe78}','#qn .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}','#qn .chip{background:rgba(255,255,255,.1);border-radius:999px;padding:6px 10px;font-size:12px;color:#e8e6e1}','#qn .chip b{color:#c8a96e;margin-right:6px;cursor:pointer}','#qn .hint{color:#7d879b;font-size:12px;margin-top:8px;line-height:1.8}','#qn .cnt{display:flex;align-items:center;gap:8px;margin-top:8px}','#qn .cnt .bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}','#qn .cnt .bar i{display:block;height:100%}'].join('\n');
+  document.head.appendChild(st);
+  var ov=document.createElement('div');ov.id='qn';
+  document.body.appendChild(ov);
+  var view='home',fullSel=[];
+  function theme(i){var r=RANK[i];ov.style.background='linear-gradient(180deg,'+r.bg+' 0%,'+r.bg2+' 55%,#050810 100%)'}
+  function close(){ov.classList.remove('on')}
+  function open(v){view=v||'home';render();ov.classList.add('on')}
+  function recLine(r){
+    var t=tot(r),i=rank(t),parts=[];
+    (r.segs||[]).forEach(function(g){parts.push(S[g[0]-1][0]+' '+ar(g[1])+' ← '+S[g[2]-1][0]+' '+ar(g[3]))});
+    (r.full||[]).forEach(function(s){parts.push(S[s-1][0])});
+    return {t:t,i:i,txt:parts.join(' و ')+(r.witr?' والوتر':'')};
+  }
+  function render(){
+    var d=load(),ls=d.recs.length?rank(lastNight(d)):0,R=RANK[ls];
+    theme(ls);
+    var s=streaks(d),last=lastNight(d),best=0;
+    d.recs.forEach(function(r){var t=tot(r);if(t>best)best=t});
+    var ks=Object.keys(s.byDay),sum=0;ks.forEach(function(k){sum+=s.byDay[k]});
+    var avg=ks.length?Math.round(sum/ks.length):0;
+    var h='<div class="qtop"><b>🌙 قيام الليل</b><button class="qx" id="qcl">اقفل</button></div>';
+    if(view==='home'){
+      h+='<div class="moon"></div><h1>قانت</h1><div class="tag">رفيقك في قيام الليل</div>';
+      h+='<div class="card"><div class="row2"><div><div class="lab">سلسلة الاستمرارية</div><div class="big">🔥 '+ar(s.cur)+'</div></div><div><div class="lab">الليلة الماضية</div><div class="big">'+num(last)+'</div></div></div></div>';
+      h+='<div class="r3"><div><div class="lab">متوسط الحالة</div><div class="v" style="color:'+RANK[rank(avg)].ac+'">'+RANK[rank(avg)].n+'</div></div><div><div class="lab">أفضل ليلة</div><div class="v">'+num(best)+'</div></div><div><div class="lab">سلسلة عدم الغفلة</div><div class="v">'+ar(s.bestG)+'</div></div></div>';
+      h+='<div class="sec"><b>أحدث السجلات</b><button id="qall">عرض الكل</button></div>';
+      var rs=d.recs.slice(-5).reverse();
+      if(!rs.length)h+='<div class="rec"><div class="t">لسه مفيش سجلات</div><div class="rg">اضغط «+ سجل» وابدأ بآية واحدة. القليل الدائم أحب إلى الله.</div></div>';
+      rs.forEach(function(r){var L=recLine(r),rq=RANK[L.i];
+        h+='<div class="rec"><div class="t">'+hij(r.d)+'</div><div class="n">'+num(L.t)+' آية</div><span class="badge" style="color:'+rq.ac+';background:'+rq.ac+'22;border:1px solid '+rq.ac+'55">'+rq.n+'</span><div class="rg">🌙 '+L.txt+'</div></div>'});
+      h+='<div class="qbar"><button class="on">الرئيسية</button><button id="qadd">+ سجل</button><button id="qlog">السجل</button></div>';
+    }else if(view==='add'){
+      h+='<div class="card"><b style="font-size:16px">إضافة سجل</b><div class="hint">اكتب من فين لفين، أو ضيف سور كاملة. الحالة بتتحسب لوحدها من عدد الآيات.</div>';
+      h+='<label>التاريخ</label><input type="date" id="qd" value="'+today()+'">';
+      h+='<div class="two"><div><label>من سورة</label><select id="qs1"></select><input type="number" id="qa1" min="1" value="1"></div><div><label>لحد سورة</label><select id="qs2"></select><input type="number" id="qa2" min="1" value="1"></div></div>';
+      h+='<label>سور كاملة (اختياري)</label><select id="qfull"></select><div class="chips" id="qfch"></div>';
+      h+='<label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="qw" style="width:auto"> <span>والوتر</span></label>';
+      h+='<div class="card" style="margin-top:12px;background:rgba(255,255,255,.03)"><div class="lab">عدد الآيات</div><div class="big" id="qcnt">٠</div><div class="lab" id="qrank" style="margin-top:6px">غافل</div></div>';
+      h+='<button class="go" id="qsv">احفظ السجل</button>';
+      h+='<div class="qbar"><button id="qgo2">الرئيسية</button><button class="on">+ سجل</button><button id="qlog2">السجل</button></div></div>';
+    }else{
+      var all=d.recs.reduce(function(a,r){return a+tot(r)},0);
+      h+='<div class="card"><div class="lab">إجمالي الآيات</div><div class="big">'+num(all)+'</div></div>';
+      h+='<div class="r3"><div><div class="lab">إجمالي الليالي</div><div class="v">'+ar(s.days)+'</div></div><div><div class="lab">أطول سلسلة</div><div class="v">🔥 '+ar(s.best)+'</div></div><div><div class="lab">أطول عدم غفلة</div><div class="v">'+ar(s.bestG)+'</div></div></div>';
+      var totals=[0,0,0,0];ks.forEach(function(k){totals[rank(s.byDay[k])]++});
+      h+='<div class="sec"><b>توزيع المراتب</b></div><div class="card">';
+      for(var i=3;i>=0;i--){
+        var pc=ks.length?Math.round(totals[i]/ks.length*100):0;
+        h+='<div class="cnt"><span style="width:74px;font-size:12.5px;color:'+RANK[i].ac+'">'+RANK[i].n+'</span><span class="bar"><i style="width:'+pc+'%;background:'+RANK[i].ac+'"></i></span><span style="width:60px;text-align:left;font-size:12.5px;color:#a9b2c6">'+ar(totals[i])+' · '+ar(pc)+'٪</span></div>';
+      }
+      h+='<div class="hint">بناءً على '+ar(ks.length)+' ليلة مسجلة.</div></div>';
+      h+='<div class="sec"><b>كل السجلات</b></div>';
+      d.recs.slice().reverse().forEach(function(r){var L=recLine(r),rq=RANK[L.i];
+        h+='<div class="rec"><div class="t">'+hij(r.d)+'</div><div class="n">'+num(L.t)+' آية</div><span class="badge" style="color:'+rq.ac+';background:'+rq.ac+'22;border:1px solid '+rq.ac+'55">'+rq.n+'</span><div class="rg">🌙 '+L.txt+'</div><button class="qx" style="margin-top:8px" data-del="'+r.id+'">امسح السجل</button></div>'});
+      h+='<div class="qbar"><button id="qgo3">الرئيسية</button><button id="qadd3">+ سجل</button><button class="on">السجل</button></div>';
+    }
+    ov.innerHTML=h;
+    var c=ov.querySelector('#qcl');if(c)c.onclick=close;
+    function nav(id,v){var b=ov.querySelector(id);if(b)b.onclick=function(){view=v;render()}}
+    nav('#qgo','home');nav('#qgo2','home');nav('#qgo3','home');
+    nav('#qadd','add');nav('#qadd2','add');nav('#qadd3','add');
+    nav('#qlog','log');nav('#qlog2','log');nav('#qlog3','log');
+    var al=ov.querySelector('#qall');if(al)al.onclick=function(){view='log';render()};
+    var dels=ov.querySelectorAll('[data-del]');
+    for(var i=0;i<dels.length;i++)dels[i].onclick=function(){
+      var id=this.getAttribute('data-del'),dd=load();
+      dd.recs=dd.recs.filter(function(r){return r.id!==id});save(dd);render();
+    };
+    if(view==='add')initAdd();
+  }
+  function initAdd(){
+    var s1=ov.querySelector('#qs1'),s2=ov.querySelector('#qs2'),fs=ov.querySelector('#qfull');
+    var opt='';S.forEach(function(x,i){opt+='<option value="'+(i+1)+'">'+ar(i+1)+' · '+x[0]+'</option>'});
+    s1.innerHTML=opt;s2.innerHTML=opt;fs.innerHTML='<option value="">— اختار سورة —</option>'+opt;
+    s1.value=1;s2.value=1;
+    function calc(){
+      var a=Number(s1.value),b=Number(s2.value),a1=Number(ov.querySelector('#qa1').value||1),a2=Number(ov.querySelector('#qa2').value||1);
+      var n=cnt(a,a1,b,a2);
+      fullSel.forEach(function(x){n+=S[x-1][1]});
+      var i=rank(n),rq=RANK[i];
+      ov.querySelector('#qcnt').textContent=num(n);
+      var rl=ov.querySelector('#qrank');rl.textContent=rq.n;rl.style.color=rq.ac;
+    }
+    ['#qs1','#qs2','#qa1','#qa2'].forEach(function(id){var e=ov.querySelector(id);if(e){e.oninput=calc;e.onchange=calc}});
+    function chips(){
+      var box=ov.querySelector('#qfch'),h='';
+      fullSel.forEach(function(x,k){h+='<span class="chip">'+S[x-1][0]+' <b data-k="'+k+'">✕</b></span>'});
+      box.innerHTML=h;
+      var bs=box.querySelectorAll('b');
+      for(var i=0;i<bs.length;i++)bs[i].onclick=function(){fullSel.splice(Number(this.getAttribute('data-k')),1);chips();calc()};
+    }
+    fs.onchange=function(){
+      var v=Number(fs.value);if(!v)return;
+      if(fullSel.indexOf(v)<0)fullSel.push(v);
+      fs.value='';chips();calc();
+    };
+    chips();calc();
+    ov.querySelector('#qsv').onclick=function(){
+      var a=Number(s1.value),b=Number(s2.value),a1=Number(ov.querySelector('#qa1').value||1),a2=Number(ov.querySelector('#qa2').value||1);
+      var dd=load();
+      dd.recs.push({id:'q'+Date.now(),d:ov.querySelector('#qd').value||today(),segs:[[a,a1,b,a2]],full:fullSel.slice(),witr:ov.querySelector('#qw').checked?1:0});
+      save(dd);fullSel=[];view='home';render();
+    };
+  }
+  function mountCard(){
+    var nv=document.querySelector('#nav button.on');
+    if(!nv||nv.getAttribute('data-t')!=='hab')return;
+    var m=document.getElementById('main');
+    if(!m||document.getElementById('qcard'))return;
+    var c=document.createElement('div');
+    c.id='qcard';
+    c.style.cssText='background:linear-gradient(180deg,#052b14,#114a28);border-radius:20px;padding:16px;margin:0 0 12px;color:#e8e6e1;display:flex;align-items:center;gap:12px';
+    c.innerHTML='<div style="font-size:30px">🌙</div><div style="flex:1"><div style="font-weight:800;font-size:17px;color:#fff">قيام الليل · قانت</div><div style="color:#a9d6bb;font-size:13px;margin-top:2px">سجّل قراءتك، وشوف مرتبتك</div></div><button id="qopen" style="border:0;border-radius:14px;padding:10px 14px;font:800 14px system-ui;background:#4abe78;color:#04140a">افتح</button>';
+    m.insertBefore(c,m.firstChild);
+    var b=document.getElementById('qopen');if(b)b.onclick=function(){open('home')};
+  }
+  try{new MutationObserver(function(){mountCard()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setTimeout(mountCard,1500);
+})();
+
+</script>
 </body>
 </html>
