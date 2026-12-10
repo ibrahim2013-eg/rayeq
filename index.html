@@ -58,7 +58,7 @@
   var f=document.getElementById('app'),s=document.getElementById('splash'),alt=document.getElementById('alt'),done=false;
   function show(){if(done)return;done=true;f.classList.add('on');s.classList.add('hide');alt.style.display='none';
     setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},400);}
-  f.addEventListener('load',show);
+  f.addEventListener('load',function(){document.documentElement.setAttribute('data-t-frame',Math.round(performance.now()));show();});
   setTimeout(show,4500);
   setTimeout(function(){if(!done){alt.style.display='block';}},15000);
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
