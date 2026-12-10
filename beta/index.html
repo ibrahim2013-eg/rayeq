@@ -675,7 +675,7 @@ window.TABLAB={goals:'أهدافي'};
   function num(x){return ar(Number(x).toLocaleString('en-US'))}
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{"recs":[]}')}catch(e){return {recs:[]}}}
   function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
-  function cnt(s,a1,s2,a2){
+  function cnt(s1,a1,s2,a2){
     if(s2<s1)return 0;
     if(s1===s2)return Math.max(0,a2-a1+1);
     var n=S[s1-1][1]-a1+1;
