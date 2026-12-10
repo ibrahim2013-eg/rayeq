@@ -536,12 +536,34 @@ try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations()
 try{p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
 Promise.all(p).then(function(){setTimeout(function(){location.reload()},900)})};})();
 </script>
-</body>
-</html>
-
 <script>
-/* إصلاح مؤقت: اسم «أهدافي» في مربع الشاشة الرئيسية، وكارت «النسخة الأوفلاين» القديم
-   اللي كان بيحاول ينادي دالة مش موجودة على اللينك الجديد فيطلع «مجهزتش» وبيعرض لينك خام. */
+/* تحديث ذاتي: أي نسخة جديدة توصل لوحدها، من غير أي خطوة من المستخدم */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var OWN=['/rayeq/sw.js','/rayeq/beta/sw.js'];
+  function go(k){
+    var t=+(sessionStorage.getItem(k)||0);
+    if(Date.now()-t>15000){sessionStorage.setItem(k,''+Date.now());location.reload()}
+  }
+  function heal(){
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      var gone=[];
+      rs.forEach(function(r){
+        var w=r.waiting||r.active||r.installing;
+        var u=w&&w.scriptURL?w.scriptURL.replace(location.origin,''):'';
+        if(u&&OWN.indexOf(u)<0){gone.push(r.unregister())}
+        else{try{r.update()}catch(e){}}
+      });
+      if(gone.length){Promise.all(gone).then(function(){go('ryq_heal_ts')})}
+    }).catch(function(){});
+  }
+  heal();
+  try{navigator.serviceWorker.addEventListener('controllerchange',function(){go('ryq_cc_ts')})}catch(e){}
+})();
+</script>
+<script>
+/* اسم «أهدافي» في مربع الشاشة الرئيسية، وإخفاء كارت «النسخة الأوفلاين» القديم
+   اللي كان بينادي دالة مش موجودة على اللينك الجديد فيطلع «مجهزتش» ويعرض لينك خام. */
 window.TABLAB={goals:'أهدافي'};
 (function(){
   function fix(){
@@ -561,3 +583,5 @@ window.TABLAB={goals:'أهدافي'};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
+</body>
+</html>
