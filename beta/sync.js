@@ -112,6 +112,9 @@
   function setPill(t){
     ensure();
     if(!pill)return;
+    var tt=document.getElementById('toast');
+    var vis=!!(tt&&tt.style&&tt.style.display!=='none'&&tt.offsetHeight>0);
+    pill.style.bottom=vis?'calc(152px + env(safe-area-inset-bottom))':'calc(74px + env(safe-area-inset-bottom))';
     if(t!==curText){curText=t;txtEl.textContent=t}
     pill.style.opacity=t?'1':'0';
   }
