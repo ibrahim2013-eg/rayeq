@@ -808,12 +808,6 @@ window.TABLAB={goals:'أهدافي'};
       fs.value='';chips();calc();
     };
     chips();calc();
-    ov.querySelector('#qsv').onclick=function(){
-      var a=Number(s1.value),b=Number(s2.value),a1=Number(ov.querySelector('#qa1').value||1),a2=Number(ov.querySelector('#qa2').value||1);
-      var dd=load();
-      dd.recs.push({id:'q'+Date.now(),d:ov.querySelector('#qd').value||today(),segs:[[a,a1,b,a2]],full:fullSel.slice(),witr:ov.querySelector('#qw').checked?1:0});
-      save(dd);fullSel=[];view='home';render();
-    };
   }
   function saveRecord(){
     var q=function(id){var e=ov.querySelector(id);return e?e.value:''};
