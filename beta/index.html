@@ -811,7 +811,7 @@ window.TABLAB={goals:'أهدافي'};
     if(view==='home'){
       h+='<div class="moon"></div><h1>قانت</h1><div class="tag">رفيقك في قيام الليل</div>';
       h+='<div class="qc"><div class="row2"><div><div class="lab">سلسلة الاستمرارية</div><div class="qbig">🔥 '+ar(s.cur)+'</div></div><div><div class="lab">الليلة الماضية</div><div class="qbig">'+num(last)+'</div></div></div></div>';
-      h+='<div class="r3"><div><div class="lab">متوسط الحالة</div><div class="v" style="color:'+(ks.length?RANK[rank(avg)].ac:'#9aa3b8')+'">'+(ks.length?RANK[rank(avg)].n:'—')+'</div></div><div><div class="lab">أفضل ليلة</div><div class="v">'+num(best)+'</div></div><div><div class="lab">سلسلة عدم الغفلة</div><div class="v">'+ar(s.bestG)+'</div></div></div>';
+      h+='<div class="r3"><div><div class="lab">متوسط الحالة</div><div class="v" style="color:'+(ks.length?RANK[rank(avg)].ac:'#9aa3b8')+'">'+(ks.length?RANK[rank(avg)].n:'—')+'</div></div><div><div class="lab">أفضل ليلة</div><div class="v">'+num(best)+'</div></div><div><div class="lab">سلسلة عدم الغفلة</div><div class="v">'+(s.bestG?ar(s.bestG)+'<span style="font-size:12px;font-weight:700;color:#9aa3b8"> ليالٍ</span>':'٠')+'</div></div></div>';
       h+='<div class="sec"><b>أحدث السجلات</b><button id="qall">عرض الكل</button></div>';
       var rs=d.recs.slice(-5).reverse();
       if(!rs.length)h+='<div class="rec"><div class="t">لسه مفيش سجلات</div><div class="rg">اضغط «+ سجل» وابدأ بآية واحدة. القليل الدائم أحب إلى الله.</div></div>';
@@ -842,7 +842,7 @@ window.TABLAB={goals:'أهدافي'};
     }else{
       var all=d.recs.reduce(function(a,r){return a+tot(r)},0);
       h+='<div class="qc"><div class="lab">إجمالي الآيات</div><div class="qbig">'+num(all)+'</div></div>';
-      h+='<div class="r3"><div><div class="lab">إجمالي الليالي</div><div class="v">'+ar(s.days)+'</div></div><div><div class="lab">أطول سلسلة</div><div class="v">🔥 '+ar(s.best)+'</div></div><div><div class="lab">أطول عدم غفلة</div><div class="v">'+ar(s.bestG)+'</div></div></div>';
+      h+='<div class="r3"><div><div class="lab">إجمالي الليالي</div><div class="v">'+ar(s.days)+'</div></div><div><div class="lab">أطول سلسلة</div><div class="v">🔥 '+ar(s.best)+'</div></div><div><div class="lab">أطول عدم غفلة</div><div class="v">'+(s.bestG?ar(s.bestG)+'<span style="font-size:12px;font-weight:700;color:#9aa3b8"> ليالٍ</span>':'٠')+'</div></div></div>';
       var totals=[0,0,0,0];ks.forEach(function(k){totals[rank(s.byDay[k])]++});
       h+='<div class="sec"><b>توزيع المراتب</b></div><div class="qc">';
       for(var i=3;i>=0;i--){
