@@ -1,6 +1,6 @@
 /* رايق — عامل الخدمة بتاع لينك الأيقونة المثبتة (نطاق /rayeq/).
    بيخزّن التطبيق اللي في beta/ ويقدّمه من الكاش على طول، والتحديث في الخلفية. */
-var C='rayeq-root-v2';
+var C='rayeq-root-v3';
 var D='/rayeq/beta/';
 var F=['/rayeq/','/rayeq/index.html','/rayeq/manifest.webmanifest','/rayeq/icon-192.png','/rayeq/icon-512.png','/rayeq/icon-maskable-512.png','/rayeq/icon-180.png',D+'index.html',D+'sync.js',D+'app-a.js',D+'app-b.js',D+'app-load.js'];
 var NET='ok'; /* ok | off | slow — للاختبار بس */
