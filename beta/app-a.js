@@ -1631,7 +1631,7 @@ function vRep(){
     var names=top.slice(0,2).map(function(x){return x[0]});
     h+='<div class="rtip"><b>بكرة ركّز على: '+names.join(' و ')+'</b><br>مش لازم كل حاجة. ابدأ بحاجة واحدة صغيرة في '+names[0]+' وأول ما تخلصها سجّلها — الباقي هييجي لوحده.</div>';
   }else if(!miss.length){
-    h+='<div class="rtip"><b>يومك مكتمل 🌿</b><br>نوم هادي�� وبكرة يوم جديد.</div>';
+    h+='<div class="rtip"><b>يومك مكتمل 🌿</b><br>نوم هادي، وبكرة يوم جديد.</div>';
   }
   if(neg.length)h+='<div class="dsec"><b>عادات زلّيت فيها</b><div class="rnone">'+neg.join(' · ')+' — مفيش لوم، بكرة صفحة جديدة.</div></div>';
   h+='<button class="allt" data-repclose="1">تمام، قفل التقرير</button>';
@@ -1743,3 +1743,4 @@ function focusHabit(){
    +'<div class="bb"><button class="bg'+(v===1?' on':'')+'" data-av="'+g[0]+'">ما عملتهاش، الحمد لله</button><button class="br'+(v===-1?' on':'')+'" data-sl="'+g[0]+'">عملتها، للأسف</button></div>'
    +'<button class="hb" style="background:#F1EFF8;color:#3A3552;width:100%;margin-top:6px" data-hab="'+g[0]+'">تفاصيل</button></div>';
 }
+
