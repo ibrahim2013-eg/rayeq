@@ -3,7 +3,7 @@ var DKEYS=['sun','mon','tue','wed','thu','fri','sat'];
 function dKey(add){var d=new Date();d.setDate(d.getDate()+(add||0));return DKEYS[d.getDay()]}
 var WHEN=[['sat','السبت','#FFD3CC'],['sun','الأحد','#FFE3C2'],['mon','الاثنين','#FFF2B8'],['tue','الثلاثاء','#CDEFD9'],['wed','الأربعاء','#D9F2EE'],['thu','الخميس','#D4EAF9'],['fri','الجمعة','#E6DDF8'],['nw','الأسبوع الجاي','#FFE0EC'],['nm','الشهر الجاي','#FFF0C4'],['ny','السنة القادمة','#E9D9F7'],['y5','بعد 5 سنين','#CFE3F8'],['y10','بعد 10 سنين','#DCD8EE']];
 function wMap(k){if(k==='today')return dKey(0);if(k==='tomorrow')return dKey(1);if(k==='week')return 'nw';if(k==='month')return 'nm';if(k==='nextyear')return 'ny';if(k==='later')return 'y5';return k||''}
-var CTX=[['buyCairo','🛒','أشتريه من القاهرة','#FFE0EC'],['buyKafr','🛍️','أشتريه من كفر الشيخ','#FCE3C9'],['takeKafr','🎒','آخده من البيت لكفر الشيخ','#DDF0D2'],['takeCairo','🧳','أرجّعه القاهرة','#D4EAF9'],['work','💼','وأنا في الشغل','#E6DDF8'],['home','🏠','لما أرجع الشقة','#FFF0C4'],['morning','🌅','بعد ما أصحى','#FFE8D6'],['room','🧹','الأوضة','#D9F2EE']];
+var CTX=[['buyCairo','🛒','أشتريه من القاهرة','#FFE0EC'],['buyKafr','🛍️','أشتريه من البلد','#FCE3C9'],['takeKafr','🎒','آخده من البيت لالبلد','#DDF0D2'],['takeCairo','🧳','أرجّعه القاهرة','#D4EAF9'],['work','💼','وأنا في الشغل','#E6DDF8'],['home','🏠','لما أرجع الشقة','#FFF0C4'],['morning','🌅','بعد ما أصحى','#FFE8D6'],['room','🧹','الأوضة','#D9F2EE']];
 var KIND=[['task','مهمة'],['link','لينك / كورس'],['maybe','ممكن أشتريه']];
 var LS='brain.v1';
 var S={items:{},pend:{}};var tab='home',sub=null,whenSel=dKey(0),editId=null,undoFn=null,toastT=null,tmr=null,tmId=null,syncing=false;
@@ -60,13 +60,13 @@ function classify0(text){
   if(r.k==='maybe'||r.k==='link'){ if(r.k==='maybe'&&r.w){r.n=wLabel(r.w);r.w=''} return finishRoute(r,text,n)}
   if(!r.w&&has(n,['بعد ما اطلع من الشغل','بعد الشغل','بعد ما اخلص شغل','لما اطلع من الشغل','لما اروح البيت','لما اروح الشقه','لما اوصل البيت','لما ارجع الشقه','لما ارجع البيت']))r.w='today';
   var buy=has(n,['اشتري','اشتر','هشتري','اجيب','هجيب','شراء','ناقص','خلص عندي','محتاج اشتري','عايز اشتري','لازم اشتري']);
-  var kafr=has(n,['كفر الشيخ','كفرالشيخ','البلد','عند اهلي']);
+  var kafr=has(n,['البلد','البلد','عند اهلي']);
   var cairo=has(n,['القاهره','مدينه نصر','مدينة نصر','الازهر','نصر']);
   var take=has(n,['خد ','اخد','هاخد','معايا','الشنطه','شنطه','احط في الشنطه','اجهز']);
   var back=has(n,['ارجع','رجع','هرجع','ارجّع','اجيبه تاني','اجيبها تاني','ارجع بيه','ارجع بيها']);
   if(buy&&kafr)r.c='buyKafr';
   else if(buy)r.c='buyCairo';
-  else if((back||take)&&kafr&&back&&!has(n,['ارجع اشتري']))r.c=(has(n,['من كفر الشيخ','من كفرالشيخ','من البلد'])||cairo)?'takeCairo':'takeKafr';
+  else if((back||take)&&kafr&&back&&!has(n,['ارجع اشتري']))r.c=(has(n,['من البلد','من البلد'])||cairo)?'takeCairo':'takeKafr';
   else if(take&&(kafr||has(n,['من البيت','من الشقه'])))r.c='takeKafr';
   else if(back&&cairo)r.c='takeCairo';
   else if(has(n,['بعد ما اطلع من الشغل','بعد الشغل','بعد ما اخلص شغل','لما اطلع من الشغل','لما اروح البيت','لما اروح الشقه','لما اوصل البيت']))r.c='home';
@@ -99,17 +99,17 @@ function stripTime(text){
   return {w:tw.w,t:text}}
 var PLB=['#FFE0EC','#FCE3C9','#DDF0D2','#D4EAF9','#E6DDF8','#FFF0C4','#D9F2EE','#FFE8D6'];
 var PLE=['🏠','🏡','🏢','🏛️','🎧','🏪','🛒','🏫','🕌','🚗','📍','🧹'];
-var PLSEED=[{n:'البيت في البلد (جمجمون)',e:'🌾',a:['البيت في البلد','بيت البلد','البلد','جمجمون']},
- {n:'السكن (الزهراء مدينة نصر)',e:'🏢',a:['السكن','سكن الزهراء','الزهراء']},
+var PLSEED=[{n:'البيت في البلد',e:'🌾',a:['البيت في البلد','بيت البلد','البلد','البلد']},
+ {n:'السكن',e:'🏢',a:['السكن','السكن','']},
  {n:'البيت',e:'🏠',a:['البيت']},
  {n:'شغل الحكومة',e:'🏛️',a:['شغل الحكومه','الحكومه','شغل حكومه']},
- {n:'الكول سنتر',e:'🎧',a:['الكول سنتر','كول سنتر']},
- {n:'شغل صيدلية دكتور تامر',e:'🏪',a:['شغل صيدليه دكتور تامر','صيدليه دكتور تامر','صيدليه د تامر','صيدليه تامر','شغل الصيدليه','الصيدليه']}];
+ {n:'الشغل التاني',e:'🎧',a:['الشغل التاني','الشغل التاني']},
+ {n:'شغل الصيدلية',e:'🏪',a:['شغل شغل الصيدليه','شغل الصيدليه','صيدليه','صيدليه','شغل الصيدليه','الصيدليه']}];
 var CTX0=null;
 function plCfg(){var r=S.items['cfg_pl'];return (r&&!r.del)?r:{pl:[],ov:{}}}
 function plList(){return plCfg().pl||[]}
 function plSave(pl,ov){var o=S.items['cfg_pl']||{id:'cfg_pl',k:'cats',t:'places',cr:1,del:0,done:0};o.pl=pl;o.ov=ov||(plCfg().ov)||{};o.del=0;put(o)}
-var PLSD=[['pl_sd1','🏢','لما أوصل الشقة',['الشقة']],['pl_sd2','🌾','لما أروح البيت في البلد',['البيت في البلد','بيت البلد','البلد','جمجمون']],['pl_sd3','🎧','لما أروح الكول سنتر',['الكول سنتر','كول سنتر']],['pl_sd4','🏪','لما أروح صيدلية د. تامر مصطفى',['صيدلية تامر','صيدلية د تامر','تامر مصطفي']],['pl_sd5','📍','لما أروح دسوق',['دسوق']],['pl_sd6','🏛️','لما أروح شغل الحكومة',['شغل الحكومة','الحكومة']]];
+var PLSD=[['pl_sd1','🏢','لما أوصل الشقة',['الشقة']],['pl_sd2','🌾','لما أروح البيت في البلد',['البيت في البلد','بيت البلد','البلد','البلد']],['pl_sd3','🎧','لما أروح الشغل التاني',['الشغل التاني','الشغل التاني']],['pl_sd4','🏪','لما أروح الصيدلية',['الصيدلية','الصيدلية','المدير']],['pl_sd5','📍','لما أروح مشوار',['مشوار']],['pl_sd6','🏛️','لما أروح شغل الحكومة',['شغل الحكومة','الحكومة']]];
 function mergeHome(){var r=S.items['cfg_pl'];if(!r||!r.sd)return;
   if(!(r.ov&&r.ov.home&&r.ov.home.hide)){if(!r.mh){r.ov=JSON.parse(JSON.stringify(r.ov||{}));r.ov.home=Object.assign({},r.ov.home||{},{hide:1});r.mh=1;r.u=Date.now();S.pend['cfg_pl']=1;persist()}else return}
   var ch=0;Object.keys(S.items).forEach(function(k){var x=S.items[k];if(x&&x.c==='home'&&!x.del&&x.k!=='cats'){x.c='pl_sd1';x.u=Date.now();S.pend[k]=1;ch++}});
@@ -663,9 +663,9 @@ function vWhen(){
 }
 
 var SEEDP=[
- ['pl_flat','🏠','شقة الزهراء استاذ عارف','القاهرة','مدينة نصر - الزهراء'],
- ['pl_work','📞','الكول سنتر','',''],
- ['pl_pharm','💊','صيدلية د. تامر مصطفى','',''],
+ ['pl_flat','🏠','الشقة','القاهرة','القاهرة'],
+ ['pl_work','📞','الشغل التاني','',''],
+ ['pl_pharm','💊','الصيدلية','',''],
  ['pl_home','👨‍👩‍👦','بيت العيلة','',''],
  ['pl_awf','🏡','بيت عوف','',''],
  ['pl_maha','🏡','بيت أختي مها','',''],
@@ -1657,7 +1657,7 @@ function vRep(){
 /* ---------- اليوم والوقت ---------- */
 var SLOTS=[["night", "قيام الليل", "🌌"], ["fajr", "بعد الفجر", "🌅"], ["duha", "الضحى", "☀️"], ["dhuhr", "الظهر", "🕛"], ["asr", "العصر", "🌤️"], ["maghrib", "المغرب", "🌇"], ["isha", "العشاء", "🌙"], ["sleep", "قبل النوم", "🛏️"]];
 var WIN={"free": {"night": [0, 4], "fajr": [4, 8], "duha": [8, 11.5], "dhuhr": [11.5, 15], "asr": [15, 17.5], "maghrib": [17.5, 19.5], "isha": [19.5, 22.5], "sleep": [22.5, 24]}, "gov": {"night": [0, 4], "fajr": [4, 7], "duha": [7, 11.5], "dhuhr": [11.5, 15], "asr": [15, 17.5], "maghrib": [17.5, 19.5], "isha": [19.5, 22], "sleep": [22, 24]}, "cc": {"night": [0, 4], "fajr": [4, 8], "duha": [8, 13], "dhuhr": [13, 16], "asr": [16, 18], "maghrib": [18, 20], "isha": [20, 23], "sleep": [23, 24]}};
-var DTN={"free": "يوم فاضي", "gov": "يوم الحكومة", "cc": "يوم الكول سنتر"};
+var DTN={"free": "يوم فاضي", "gov": "يوم الحكومة", "cc": "يوم الشغل التاني"};
 var DTW=["cc", "gov", "free", "free", "cc", "cc", "cc"];
 var ITEMS={"free": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "raw_fajr2", "qaf_fajr", "istighfar", "tahlil", "salawat", "baqarah", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr", "german"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr", "raw_dhuhr4"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr", "hifz", "gym", "ruq2_fatiha", "ruq2_kursi", "ruq2_shifa", "ruq2_asar", "ruq2_jinn", "ruq2_takwir", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "raw_isha2", "witr"], "sleep": []}, "gov": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "raw_fajr2", "qaf_fajr", "istighfar", "tahlil", "salawat", "baqarah", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr", "ruq2_fatiha", "ruq2_kursi", "ruq2_shifa", "ruq2_asar", "ruq2_jinn", "ruq2_takwir", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "witr"], "sleep": []}, "cc": {"night": ["qiyam"], "fajr": ["p_fajr", "kursi_fajr", "tasb_fajr", "qaf_fajr", "istighfar", "tahlil", "salawat", "ruq_fatiha", "ruq_kursi", "ruq_shifa", "ruq_asar", "ruq_jinn", "ruq_takwir", "ruq_ikhlas", "ruq_falaq", "ruq_nas"], "duha": ["duha_pr", "german"], "dhuhr": ["p_dhuhr", "kursi_dhuhr", "tasb_dhuhr", "qaf_dhuhr"], "asr": ["p_asr", "kursi_asr", "tasb_asr", "qaf_asr", "ruq2_fatiha", "ruq2_kursi", "ruq2_shifa", "ruq2_asar", "ruq2_jinn", "ruq2_takwir", "ruq2_ikhlas", "ruq2_falaq", "ruq2_nas"], "maghrib": ["p_maghrib", "kursi_maghrib", "tasb_maghrib", "qaf_maghrib", "raw_maghrib2"], "isha": ["p_isha", "kursi_isha", "tasb_isha", "qaf_isha", "raw_isha2", "witr"], "sleep": []}};
 var ITEMS0=JSON.parse(JSON.stringify(ITEMS));
