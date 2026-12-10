@@ -2,7 +2,7 @@
 (function(){
   var EXEC='https://script.google.com/macros/s/AKfycbxPD4X07gvaFG4ZS3tauKPZAjpXO6INi82TourQy5X6kEqsOvp9jU6A6rScLT_Ft81QIw/exec';
   var KEY='096d51a6ddf070c97a234917';
-  var MAXURL=3600, TIMEOUT=25000;
+  var MAXURL=3600, TIMEOUT=12000;
   var MODS={Contacts:['m-contacts.html'],Pharm:['m-pharm.p1','m-pharm.p2','m-pharm.p3']};
   window.__EXEC=EXEC;
 
