@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>رايق</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="preconnect" href="https://accounts.google.com">
+<link rel="dns-prefetch" href="https://accounts.google.com">
+<link rel="dns-prefetch" href="https://www.gstatic.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#6B5FC7">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,7 +65,7 @@
   function show(){if(done)return;done=true;f.classList.add('on');s.classList.add('hide');alt.style.display='none';
     setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},400);}
   f.addEventListener('load',function(){document.documentElement.setAttribute('data-t-frame',Math.round(performance.now()));show();});
-  setTimeout(show,4500);
+  setTimeout(show,1800);
   setTimeout(function(){if(!done){alt.style.display='block';}},15000);
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 
