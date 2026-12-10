@@ -190,7 +190,7 @@
     if(!document.body)return;
     pill=document.createElement('div');
     pill.id='ofb';
-    pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;background:rgba(59,53,96,.93);color:#fff;font:600 12.5px/1.25 system-ui,sans-serif;padding:7px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);opacity:0;transition:opacity .25s ease;max-width:92vw;text-align:center;white-space:nowrap';
+    pill.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:99999;pointer-events:none;background:rgba(59,53,96,.93);color:#fff;font:600 12.5px/1.25 system-ui,sans-serif;padding:7px 14px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);opacity:0;transition:opacity .25s ease;max-width:92vw;text-align:center;white-space:normal;width:max-content';
     txtEl=document.createElement('span');
     pill.appendChild(txtEl);
     document.body.appendChild(pill);
@@ -210,7 +210,7 @@
     var p=pendCount();
     if(inflight){setPill('⏳ بيزامن…');return}
     if(off){setPill(p?('📴 أوفلاين · '+ar(p)+' تعديل مستني النت'):'📴 أوفلاين، شغال عادي');return}
-    if(needAuth){setPill('🔑 دوس هنا وسجّل دخول جوجل عشان المزامنة ترجع · تعديلاتك محفوظة'+(p?(' ('+ar(p)+' مستني)'):''),true);return}
+    if(needAuth){setPill('🔑 دوس هنا وسجّل دخول جوجل عشان المزامنة ترجع. تعديلاتك محفوظة'+(p?(' ('+ar(p)+' مستني)'):''),true);return}
     if(p){setPill('⏳ '+ar(p)+' تعديل مستني النت');return}
     if(lastErr&&(!lastOk||lastErr>lastOk)){setPill('⚠️ مش قادر يوصل للسيرفر، تعديلاتك محفوظة');return}
     if(lastOk&&Date.now()-lastOk<9000){
