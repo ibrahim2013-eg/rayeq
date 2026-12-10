@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <base target="_top">
-<script src="sync.js"></script>
+<script src="sync.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>رايق</title>
@@ -340,7 +340,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
     <div id="offb"></div>
     <div id="cap"><textarea id="in" placeholder="إضافة بند جديد" rows="1"></textarea><button id="go">إضافة</button></div>
   </div>
-  <div id="main"></div>
+  <div id="main"><div id="bootmsg" style="padding:44px 18px;text-align:center;color:#6B6880;font-size:15px">⏳ بفتح رايق…</div></div>
   <div id="nav">
     <button data-t="when"><span>📅</span>تو دو ليست</button>
     
@@ -423,7 +423,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
   <button class="back" id="t-x" style="width:100%;margin-top:10px;padding:12px">وقّف</button>
 </div></div>
 
-<script src="app-load.js"></script>
+<script src="app-load.js" defer></script>
 <script>
 window.XL=(function(){
 var CT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
