@@ -1,3 +1,4 @@
+
 var DKEYS=['sun','mon','tue','wed','thu','fri','sat'];
 function dKey(add){var d=new Date();d.setDate(d.getDate()+(add||0));return DKEYS[d.getDay()]}
 var WHEN=[['sat','السبت','#FFD3CC'],['sun','الأحد','#FFE3C2'],['mon','الاثنين','#FFF2B8'],['tue','الثلاثاء','#CDEFD9'],['wed','الأربعاء','#D9F2EE'],['thu','الخميس','#D4EAF9'],['fri','الجمعة','#E6DDF8'],['nw','الأسبوع الجاي','#FFE0EC'],['nm','الشهر الجاي','#FFF0C4'],['ny','السنة القادمة','#E9D9F7'],['y5','بعد 5 سنين','#CFE3F8'],['y10','بعد 10 سنين','#DCD8EE']];
@@ -5,14 +6,16 @@ function wMap(k){if(k==='today')return dKey(0);if(k==='tomorrow')return dKey(1);
 var CTX=[['buyCairo','🛒','أشتريه من القاهرة','#FFE0EC'],['buyKafr','🛍️','أشتريه من كفر الشيخ','#FCE3C9'],['takeKafr','🎒','آخده من البيت لكفر الشيخ','#DDF0D2'],['takeCairo','🧳','أرجّعه القاهرة','#D4EAF9'],['work','💼','وأنا في الشغل','#E6DDF8'],['home','🏠','لما أرجع الشقة','#FFF0C4'],['morning','🌅','بعد ما أصحى','#FFE8D6'],['room','🧹','الأوضة','#D9F2EE']];
 var KIND=[['task','مهمة'],['link','لينك / كورس'],['maybe','ممكن أشتريه']];
 var LS='brain.v1';
-var S={items:{},pend:{}};
-var tab='home',sub=null,whenSel=dKey(0),editId=null,undoFn=null,toastT=null,tmr=null,tmId=null,syncing=false;
+var S={items:{},pend:{}};var tab='home',sub=null,whenSel=dKey(0),editId=null,undoFn=null,toastT=null,tmr=null,tmId=null,syncing=false;
+
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function nid(){return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function find(a,k){for(var i=0;i<a.length;i++)if(a[i][0]===k)return a[i];return null}
 function wLabel(k){var x=find(WHEN,k);return x?x[1]:''}
 function cLabel(k){var x=find(CTX,k);return x?x[1]+' '+x[2]:''}
+
+/* ---------- storage + sync ---------- */
 function load(){try{var j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.items){S=j;S.pend=S.pend||{}}}catch(e){}}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function put(it){it.u=Date.now();if(it.w==='tomorrow'){if(!it.tmAt)it.tmAt=Date.now()}else if(it.tmAt){delete it.tmAt}S.items[it.id]=it;S.pend[it.id]=1;persist();render();sync()}
@@ -38,6 +41,8 @@ function sync(){
     }else setDot(false);
   }).withFailureHandler(function(){syncing=false;setDot(false)}).save(ops);
 }
+
+/* ---------- smart routing (rules, no AI key) ---------- */
 function norm(s){return String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
 function has(n,arr){for(var i=0;i<arr.length;i++)if(n.indexOf(arr[i])>-1)return true;return false}
 function classify0(text){
@@ -72,6 +77,7 @@ function classify0(text){
   return finishRoute(r,text,n);
 }
 function finishRoute(r,text,n){r.s=suggestStep(n);return r}
+/* ---------- time words + place triggers (voice typing) ---------- */
 function nrm1(s){return String(s).replace(/[\u064B-\u0652\u0640]/g,'').toLowerCase()}
 function norm1(s){return s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
 var TW=[['nextyear','(?:السنه|العام|السنة)\\s+(?:القادمه|القادم|الجايه|الجاي|اللي\\s+جايه|اللي\\s+جاي|الجديده)'],
@@ -198,6 +204,7 @@ function plDel(){if(!pqEd||pqEd.id==='new')return;var id=pqEd.id,cf=plCfg(),prev
   Object.keys(S.items).forEach(function(k){var x=S.items[k];if(x&&x.c===id){moved.push(k);x.c='';put(x)}});
   if(isB){var ov2=JSON.parse(prevOv);ov2[id]=Object.assign({},ov2[id]||{},{hide:1});plSave(cf.pl||[],ov2)}else plSave((cf.pl||[]).filter(function(p){return p.id!==id}));applyPlaces();plSel=null;render();
   toast('اتمسح المكان، الحاجات رجعت لسه',function(){plSave(JSON.parse(prevPl),JSON.parse(prevOv));applyPlaces();moved.forEach(function(k){var x=S.items[k];if(x){x.c=id;put(x)}});render()})}
+
 function suggestStep(n){
   if(has(n,['رتب','نضف','نظف','لم ','اوضه','مواعين','زباله','غسيل','كنس']))return 'خد كيس زبالة والم أول 10 حاجات قدامك بس';
   if(has(n,['اتصل','كلم','مكالمه','رن علي']))return 'افتح الرقم بس. مش لازم تتكلم لسه';
@@ -209,6 +216,7 @@ function suggestStep(n){
   if(has(n,['خد ','معايا','شنطه','اجهز']))return 'حط الحاجة جنب الباب أو فوق الشنطة دلوقتي';
   return 'اشتغل عليها 5 دقايق بس، وبعدها تقدر توقف';
 }
+
 var VRB='(?:ه|ا|ب|ن|ت)?(?:اتصل|كلم|ادفع|ابعت|رتب|نضف|ذاكر|خد|اخد|روح|اشتري|اجيب|اعمل|افتح|احجز|اقرا|ارجع|رد|اكتب|ابدا|اطلب|حط|اغسل|اشحن|اتفرج|اسال|ابحث|جهز|سدد|حول|راجع|خلص|اقفل|اعدل|اجدد|اطبع|ارسل|فكر|رن)';
 function stripD(t){return String(t).replace(/[\u064B-\u0652\u0640]/g,'')}
 function mapC(t){return t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
@@ -248,6 +256,8 @@ function addText(text){
   var id=it.id;
   toast('راحت: '+where.join(' · ')+'  (دوس هنا للتعديل)',function(){var x=S.items[id];if(x){x.del=1;put(x)}},function(){openEd(id)});
 }
+
+
 function addMany(parts){
   var ids=[],cw='',lab=[],now=Date.now();
   parts.forEach(function(p,ix){
@@ -260,11 +270,15 @@ function addMany(parts){
   if(S.items[ids[0]]&&S.items[ids[0]].w)whenSel=wMap(S.items[ids[0]].w)||dKey(0);
   toast('اتقسمت '+ar(ids.length)+' حاجات: '+sm,function(){ids.forEach(function(id){var x=S.items[id];if(x){x.del=1;put(x)}})});
 }
+/* ---------- toast / undo ---------- */
 function toast(msg,undo,tap){
   $('tmsg').textContent=msg;undoFn=undo;$('toast').style.display='flex';
   $('tmsg').onclick=tap||null;$('tund').style.display=undo?'':'none';
   clearTimeout(toastT);toastT=setTimeout(function(){$('toast').style.display='none'},6500);
 }
+$('tund').onclick=function(){if(undoFn)undoFn();undoFn=null;$('toast').style.display='none'};
+
+/* ---------- views ---------- */
 function live(){var a=[];for(var k in S.items){var i=S.items[k];if(i&&!i.del&&!i.done&&i.k!=='place'&&i.k!=='cats')a.push(i)}a.sort(function(x,y){return x.cr-y.cr});return a}
 function liveD(){var a=[],s0=startOfDay();for(var k in S.items){var i=S.items[k];if(i&&!i.del&&i.k!=='place'&&i.k!=='cats'&&(!i.done||(i.dn||0)>=s0))a.push(i)}a.sort(function(x,y){return x.cr-y.cr});return a}
 function eff(i){if(i.w==='tomorrow'&&(i.tmAt||i.cr||0)<startOfDay())return 'today';return i.w||''}
@@ -293,6 +307,7 @@ function unfinish(id){
   x.done=0;x.dn=0;put(x);
   toast('رجّعتها للتاني',function(){var p=JSON.parse(prev);p.u=Date.now();S.items[id]=p;S.pend[id]=1;persist();render();sync()});
 }
+/* ---------- الوزن: متابعة الوزن والوصول للهدف ---------- */
 var WTL='brain.wt.v1',WT=null,WTSHOW=0;
 function wtLoad(){try{var j=JSON.parse(localStorage.getItem(WTL)||'null');if(j&&j.list)WT=j.list}catch(e){}}
 function wtPersist(){try{localStorage.setItem(WTL,JSON.stringify({list:WT||[]}))}catch(e){}}
@@ -464,6 +479,7 @@ function vWt(){
    +'• الوزن بيتلعب من ١ لـ ٢ كجم في اليوم بسبب المية والأكل، فالمهم متوسط الأسبوع مش رقم يوم واحد.</div>';
   return h;
 }
+
 function rfNow(){
  var b=$('rfsh');if(!b)return;if(b.getAttribute('data-b')==='1')return;
  b.setAttribute('data-b','1');b.textContent='⏳';b.style.opacity='.55';
@@ -491,6 +507,7 @@ function header(){
   $('dt').textContent=g+(h?' · '+h:'');
   var n=doneToday();$('done').textContent=n?('خلصت '+ar(n)+' من '+ar(n+nowList().length)+' 💪'):'';
 }
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='vdi'&&t.value){var p=t.value.split('-'),a=new Date(+p[0],+p[1]-1,+p[2],12),b=new Date();b.setHours(12,0,0,0);var n=Math.round((b-a)/864e5);VD=n>0?n:0;render()}});
 function render(){if(tab==='now')tab='hab';if(tab==='saved')tab='when';if(tab!=='track'&&tab!=='bad'&&tab!=='hab'){VD=0;NOWIN=false}applyPlaces();
   header();
   try{offBar()}catch(e){}var ob=$('offb');if(ob){var pn=Object.keys(S.pend).length+Object.keys(Tpend).length,off=(typeof navigator!=='undefined'&&navigator.onLine===false)||TFAIL;ob.style.display=off?'block':'none';ob.textContent=pn?('📴 مفيش نت. اللي عملته محفوظ على موبايلك ('+ar(pn)+') وهيتزامن لوحده أول ما النت يرجع'):'📴 مفيش نت. اللي هتعمله هيتحفظ على موبايلك وهيتزامن لوحده'}
@@ -628,6 +645,7 @@ function vWhen(){
   h+='<button class="allt" data-room="1">🧹 ابدأ 10 دقايق ترتيب (خطوات صغيرة جاهزة)</button>';
   return h;
 }
+
 var SEEDP=[
  ['pl_flat','🏠','شقة الزهراء استاذ عارف','القاهرة','مدينة نصر - الزهراء'],
  ['pl_work','📞','الكول سنتر','',''],
@@ -797,6 +815,7 @@ function doExport(){
     $('pl').style.display='flex';
   }).withFailureHandler(function(){toast('الملف ما اتجهزش، جرب تاني')}).exportAll(payload);
 }
+/* ---------- نسخة أوفلاين كاملة + دمج ---------- */
 var URLMAX=2400;
 function go(u){(window.__goHook||function(x){location.href=x})(u)}
 function copyText(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);return true}}catch(e){}
@@ -822,6 +841,7 @@ function offDone(){var sn=sentSnap();if(!sn)return;var k;
   if(window.cxClear)window.cxClear(sn.c||{});
   try{localStorage.removeItem('brain.off.sent');localStorage.setItem('brain.off.lastmerge',String(Date.now()))}catch(e){}
   persist();tpersist();offBar();render();toast('تمام. صفّرت التعديلات المستنية')}
+
 function hmT(ms){try{return new Date(Number(ms)).toLocaleString('ar-EG',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
 function vHome(){
   var off=!!window.__OFFAPP,pend=Object.keys(S.pend).length+Object.keys(Tpend).length+(window.cxPend?window.cxPend().length:0),h='<div class="hm">';
@@ -966,6 +986,8 @@ function offApp(){
       mgPanel('✅ الملف جاهز','الملف: '+r.name+' (في فولدر «عقلي - المهام» على Drive)',
         (r.id?'<a class="pact" style="background:#2E9C6A;color:#fff;font-size:20px" target="_top" href="https://drive.google.com/uc?export=download&id='+encodeURIComponent(r.id)+'">⬇️ نزّل الملف دلوقتي</a>':'')+'<div style="font-size:16px;line-height:1.9;margin:6px 2px">١) افتح Drive وادخل فولدر «عقلي - المهام»<br>٢) نزّل الملف «'+esc(r.name)+'»<br>٣) افتحه بكروم من التنزيلات وحطه في المفضلة<br>٤) لما النت يرجع، دوس «دمج» جوه الملف</div>')
     }).withFailureHandler(function(){mgPanel('📴 نسخة أوفلاين','حصلت مشكلة. جرّب تاني.')}).makeOfflineApp()},2500)}
+
+/* ---------- محفوظات: تصنيفات ولينكات سوشيال ---------- */
 var SVC='',SVU='',SVN='',SVF='all';
 var CATCOL=['#FFE0EC','#DDF0D2','#D4EAF9','#FFF2B8','#E8DCFB','#FCE3C9','#CDEFD9','#CFE3F8'];
 function svTyping(){var a=document.activeElement;return !!(a&&a.id&&a.id.indexOf('sv-')===0)}
@@ -1041,6 +1063,8 @@ function vSaved(){
   h+='<button class="prim" data-export="1" style="background:#2E9C6A;margin:10px 0 8px">📊 تصدير كل بياناتي (Excel)</button><button class="prim" data-lock="1" style="background:#4B3F9E;margin:0 0 8px">🔒 قفل رايق بنمط (على الجهاز ده)</button>';
   return h;
 }
+
+/* ---------- actions ---------- */
 function finish(id,quiet){var x=S.items[id];if(!x)return;var prev=JSON.stringify(x);x.done=1;x.pin=0;x.dn=Date.now();put(x);
   toast('برافو 🎉 خلصتها',function(){var p=JSON.parse(prev);p.u=Date.now();S.items[id]=p;S.pend[id]=1;persist();render();sync()})}
 function pickOther(){var a=nowList();if(a.length<2)return;var cur=a[0];var o=a.slice(1)[Math.floor(Math.random()*(a.length-1))];
@@ -1059,6 +1083,9 @@ function openTimer(id){var x=S.items[id];if(!x)return;tmId=id;$('ttx').textConte
   $('t-more').onclick=function(){left+=300;show();clearInterval(tmr);tmr=setInterval(function(){left--;if(left<=0){left=0;clearInterval(tmr);$('clock').textContent='🎉'}else show()},1000)};
 }
 function closeTimer(){clearInterval(tmr);$('tm').style.display='none'}
+$('t-x').onclick=closeTimer;$('t-ok').onclick=function(){closeTimer();finish(tmId)};
+
+/* ---------- editor ---------- */
 var E={};
 function chipsH(arr,cur,key,withNone,noneLbl){var h='';
   if(withNone)h+='<button class="chip'+(!cur?' on':'')+'" style="background:#E4E1F0" data-v="">'+noneLbl+'</button>';
@@ -1071,6 +1098,13 @@ function drawEd(){
 function openEd(id){var x=S.items[id];if(!x)return;editId=id;E={w:x.w||'',c:x.c||'',k:x.k||'task'};
   $('e-t').value=x.t;$('e-s').value=x.s||'';$('e-n').value=x.n||'';drawEd();$('ed').style.display='flex'}
 function closeEd(){$('ed').style.display='none';editId=null}
+$('e-x').onclick=closeEd;$('wk-x').onclick=wkClose;$('hq-x').onclick=nClose;cmWire();$('hq-ok').onclick=nSave;$('hq-del').onclick=nDel;$('pq-x').onclick=closePq;$('wh-x').onclick=whClose;$('pq-ok').onclick=plSaveEd;$('pq-del').onclick=plDel;
+$('e-ok').onclick=function(){var x=S.items[editId];if(!x)return;x.t=$('e-t').value||x.t;x.s=$('e-s').value;x.n=$('e-n').value;x.w=E.w;x.c=E.c;x.k=E.k;put(x);closeEd()};
+$('e-fin').onclick=function(){var id=editId;closeEd();finish(id)};
+$('e-del').onclick=function(){var id=editId,x=S.items[id];closeEd();if(!x)return;var prev=JSON.stringify(x);x.del=1;put(x);
+  toast('اتمسحت',function(){var p=JSON.parse(prev);p.u=Date.now();S.items[id]=p;S.pend[id]=1;persist();render();sync()})};
+
+/* ---------- متابعة يومية ---------- */
 var TK='brain.track.v1',T={},Tpend={},tsyncBusy=false,TFAIL=false;
 var ARD='٠١٢٣٤٥٦٧٨٩';
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return ARD[+d]})}
@@ -1138,6 +1172,7 @@ function yesCard(id,ic,name,fadl,note,miss,det){
     +(miss?'<button class="tmiss'+(v===-1?' on':'')+'" data-miss="'+id+'">'+(v===-1?'مش النهاردة ✓':'مش النهاردة')+'</button>':'')
     +(note?'<div class="tnote">'+note+'</div>':'')+'<div class="tfadl">'+fadl+'</div>'+(det?'<button class="hinfo" data-hab="'+det+'">تفاصيل ›</button>':'')+'</div>';
 }
+
 var cntTm=null;
 function cntBump(id,d){
   var st=USTEP[id]||1,v=Math.max(0,tget(id)),tg=ctgt(id),cap=UMAX[id]||9999,nv=Math.max(0,Math.min(cap,v+d*st));
@@ -1203,6 +1238,8 @@ function rawCard(det){
   h+='</div><div class="tfadl">'+HAD.raw+'<br>'+HAD.qiy+'<br>'+HAD.wit+'</div>'+(det?'<button class="hinfo" data-hab="'+det+'">تفاصيل ›</button>':'')+'</div>';
   return h;
 }
+
+/* ---------- habits editor (config stored as a tracker record 'cfg|habits') ---------- */
 var CFG={a:[],h:[],r:{},m:{},o:{},n:[]};
 function cfgGet(){var r=T['cfg|habits'],c={a:[],h:[],r:{},m:{},o:{},n:[]};if(r&&r.x){try{var j=JSON.parse(r.x);for(var k in c)if(j&&j[k])c[k]=j[k]}catch(e){}}return c}
 function cfgSave(){var id='cfg|habits',o=T[id]||{id:id};o.v=1;o.x=JSON.stringify(CFG);o.u=Date.now();T[id]=o;Tpend[id]=1;tpersist();cfgApply();render();tsync()}
@@ -1280,6 +1317,8 @@ function hPick(id){
     if(k<0){tset(id,1);var r=T[tid(id)];if(r){delete r.x;Tpend[tid(id)]=1;tpersist()}}else{tsetx(id,1,o[k]);render()}};
   $('pl').style.display='flex';
 }
+
+/* ---------- pattern lock (opt-in per device, casual lock) ---------- */
 var LK=null,lkFails=0,lkUntil=0,lkHiddenAt=0;
 function lkLoad(){try{LK=JSON.parse(localStorage.getItem('brain.lock')||'null')}catch(e){LK=null}}
 function lkSaveObj(o){LK=o;try{if(o)localStorage.setItem('brain.lock',JSON.stringify(o));else localStorage.removeItem('brain.lock')}catch(e){}}
@@ -1315,6 +1354,9 @@ function lkWaitUI(){lkLoad();var d=LK&&LK.fa?Date.now()-LK.fa:-1,el=$('lk-wt');
   if(d<0){el.innerHTML='<button class="lf" id="lk-w1">مفيش كود؟ ابدأ استنى ساعة وبعدها تشيل القفل</button>';$('lk-w1').onclick=function(){LK.fa=Date.now();lkSaveObj(LK);lkWaitUI()}}
   else if(d>=3600000){el.innerHTML='<button class="lf" id="lk-w2" style="font-weight:700;color:#fff">✅ عدّت ساعة. شيل القفل من الجهاز ده</button>';$('lk-w2').onclick=function(){lkSaveObj(null);document.documentElement.classList.remove('lk');$('lk-pad').innerHTML='';toast('اتشال القفل. تقدر تفعّله تاني من محفوظات')}}
   else{el.textContent='فاضل حوالي '+Math.ceil((3600000-d)/60000)+' دقيقة. ارجع بعدها وهتلاقي زرار شيل القفل.'}}
+$('lk-fg').onclick=function(){$('lk-rec').style.display='block';$('lk-fg').style.display='none';$('lk-s').textContent='اكتب كود الاسترجاع (٦ أرقام) اللي اتكتبلك وقت ما فعّلت القفل';lkWaitUI()};
+$('lk-rok').onclick=function(){var v=$('lk-ri').value.replace(/\D/g,'');lkHash('rc:'+v).then(function(h){if(LK&&h===LK.r){lkSaveObj(null);document.documentElement.classList.remove('lk');$('lk-pad').innerHTML='';toast('اتشال القفل من الجهاز ده. تقدر تفعّله تاني من محفوظات')}else{$('lk-s').textContent='الكود غلط'}})};
+document.addEventListener('visibilitychange',function(){if(document.hidden)lkHiddenAt=Date.now();else{lkLoad();if(LK&&LK.on&&lkHiddenAt&&Date.now()-lkHiddenAt>30000)lkShow()}});
 function lkRand(n){var a=new Uint8Array(n),i,o='';if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);for(i=0;i<n;i++)o+=('0'+a[i].toString(16)).slice(-2);return o}
 function lkSettings(){
   lkLoad();var on=!!(LK&&LK.on);
@@ -1435,11 +1477,14 @@ function vTrackOld(){
   h+='<div style="text-align:center;color:#8C88A3;font-size:12.5px;padding:12px 6px 4px">الفضل مكتوب من القرآن والسنة الصحيحة بس. لو حديث مش متأكد منه، مش موجود هنا.</div>';
   return h;
 }
+/* ---------- تنقل بالسحب وزرار الرجوع ---------- */
 var TABS=['when','hab','where','ppl','rx','work','wt'];
 function pushTab(){}
 function goTabStep(d){var i=TABS.indexOf(/^(track|bad|chart)$/.test(tab)?'hab':tab),j=i+d;if(j<0||j>=TABS.length)return;tab=TABS[j];sub=null;render();pushTab()}
 var BK={last:0},BKD=0;
 function bkPush(){try{history.pushState({a:1},'');BKD++}catch(e){}}
+document.addEventListener('click',function(){if(BKD<2)bkPush()},true);
+document.addEventListener('touchend',function(){if(BKD<2)bkPush()},true);
 function topLayer(){
   if(typeof whEd!=='undefined'&&whEd&&$('wh').style.display==='flex')return function(){whEd=null;whDraw()};
   var ovs=document.querySelectorAll('.ov,#cxov'),i,o;
@@ -1457,6 +1502,22 @@ function topLayer(){
   if(tab==='when'&&whenSel!==dKey(0))return function(){whenSel=dKey(0);render()};
   if(tab!=='home')return function(){tab='home';sub=null;HAB=null;render()};
   return null}
+window.addEventListener('popstate',function(){
+  BKD=Math.max(0,BKD-1);
+  var f=topLayer();
+  if(f){try{f()}catch(e){}BK.last=0;if(BKD<1)bkPush();return}
+  var n=Date.now();
+  if(BK.last&&n-BK.last<2500){BK.last=0;var k=BKD+1;BKD=0;try{history.go(-k)}catch(e){}return}
+  BK.last=n;toast('اضغط رجوع تاني للخروج');if(BKD<1)bkPush()});
+try{history.replaceState({r:1},'');bkPush()}catch(e){}
+(function(){
+  var x0=0,y0=0,act=false,el=document.getElementById('app');
+  el.addEventListener('touchstart',function(e){var t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT')){act=false;return}var p=e.touches[0];var rc=el.getBoundingClientRect();if(p.clientX-rc.left>28&&rc.right-p.clientX>28){act=false;return}x0=p.clientX;y0=p.clientY;act=true},{passive:true});
+  el.addEventListener('touchend',function(e){if(!act)return;act=false;var p=e.changedTouches[0];var dx=p.clientX-x0,dy=p.clientY-y0;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    if(dx<0)goTabStep(1);else goTabStep(-1)},{passive:true});
+})();
+/* ---------- ملخص اليوم والتقرير ---------- */
 function dayIds(){
   var t=dayType(),out=[],s,i,a;
   for(s=0;s<SLOTS.length;s++){a=(ITEMS[t]||{})[SLOTS[s][0]]||[];for(i=0;i<a.length;i++)if(out.indexOf(a[i])<0)out.push(a[i])}
@@ -1577,6 +1638,7 @@ function vRep(){
   h+='</div>';
   return h;
 }
+/* ---------- اليوم والوقت ---------- */
 var SLOTS=[["night", "قيام الليل", "🌌"], ["fajr", "بعد الفجر", "🌅"], ["duha", "الضحى", "☀️"], ["dhuhr", "الظهر", "🕛"], ["asr", "العصر", "🌤️"], ["maghrib", "المغرب", "🌇"], ["isha", "العشاء", "🌙"], ["sleep", "قبل النوم", "🛏️"]];
 var WIN={"free": {"night": [0, 4], "fajr": [4, 8], "duha": [8, 11.5], "dhuhr": [11.5, 15], "asr": [15, 17.5], "maghrib": [17.5, 19.5], "isha": [19.5, 22.5], "sleep": [22.5, 24]}, "gov": {"night": [0, 4], "fajr": [4, 7], "duha": [7, 11.5], "dhuhr": [11.5, 15], "asr": [15, 17.5], "maghrib": [17.5, 19.5], "isha": [19.5, 22], "sleep": [22, 24]}, "cc": {"night": [0, 4], "fajr": [4, 8], "duha": [8, 13], "dhuhr": [13, 16], "asr": [16, 18], "maghrib": [18, 20], "isha": [20, 23], "sleep": [23, 24]}};
 var DTN={"free": "يوم فاضي", "gov": "يوم الحكومة", "cc": "يوم الكول سنتر"};
@@ -1588,8 +1650,10 @@ var LAB0=JSON.parse(JSON.stringify(LAB));
 var CNTIDS=["istighfar", "salawat", "tahlil"];
 var TIERDEF={"german": 10, "verses": 10, "gym": 1, "qiyam": 2, "duha_pr": 2};
 var DTOVER=null;
+try{DTOVER=JSON.parse(localStorage.getItem('brain.dt')||'null')}catch(e){DTOVER=null}
 function todayStr(){return dayKey()}
-var DTM={};
+var DTM={};try{DTM=JSON.parse(localStorage.getItem('brain.dtm')||'{}')||{}}catch(e){DTM={}}
+if(DTOVER&&DTOVER.d&&DTOVER.t&&!DTM[DTOVER.d])DTM[DTOVER.d]=DTOVER.t;
 function dayType(){
   var k=vkey();if(DTM[k]&&DTN[DTM[k]])return DTM[k];
   return DTW[vday().getDay()];
@@ -1607,11 +1671,8 @@ function curSlot(){
   return 'duha';
 }
 var SLOT=null;
-var CTGT={};
-var UMAX={qiyam:12,duha_pr:12,german:10};
-var UUNIT={qiyam:'ركعة',duha_pr:'ركعة',german:'دقيقة'};
-var USTEP={qiyam:2};
-var UTGT={istighfar:100};
+var CTGT={};try{CTGT=JSON.parse(localStorage.getItem('brain.ctgt')||'{}')||{}}catch(e){CTGT={}}
+var UMAX={qiyam:12,duha_pr:12,german:10};var UUNIT={qiyam:'ركعة',duha_pr:'ركعة',german:'دقيقة'};var USTEP={qiyam:2};var UTGT={istighfar:100};
 function ctgt(id){var x=Number(CTGT[id]);if(UTGT[id])return UTGT[id];if(UMAX[id]&&!(x>0&&x<=UMAX[id]))return UMAX[id];return x>0?x:100}
 function ctQ(id,v){UTGT[id]=0;if(UMAX[id]&&v>UMAX[id])v=UMAX[id];CTGT[id]=v;try{localStorage.setItem('brain.ctgt',JSON.stringify(CTGT))}catch(e){}}
 function cntEdit(id){
@@ -1690,6 +1751,14 @@ function daySwitchH(){
 }
 var GRID=0;
 var DTSW=0,_LS=null;
+setInterval(function(){
+  try{
+    var s=curSlot();
+    if(s!==_LS){_LS=s;if(!HAB&&!REP&&(tab==='now'||tab==='track'||tab==='bad'))render()}
+  }catch(e){}
+},60000);
+/* ---------- habits to avoid ---------- */
 var NSEC=[["qalb", "القلب"], ["waqt", "البيت والترتيب"], ["jism", "الجسم"]];
 var NEG=[["nh33", "اليأس", "qalb"], ["nh34", "الخوف الزائد", "qalb"], ["nh35", "القلق على المستقبل", "qalb"], ["nh38", "الحزن على الماضي", "qalb"], ["nh57", "ترك الأطباق والملابس متراكمة", "waqt"], ["nh56", "فوضى الأغراض", "waqt"], ["nh80", "قلة شرب المية", "jism"]];
 var NEG0=NEG.map(function(x){return x.slice()}),NSEC0=NSEC.map(function(x){return x.slice()});
+var HD={"nh17": {"nm": "الجدال العقيم", "neg": 1, "why": "الجدال بيسحبنا غالبًا لأن النفس عايزة تكسب مش لأن الحق محتاج يتقال. ده طبع بشري، مش عيب فيك. المطلوب تحسّن الاختيار: تتكلم لما فيه فايدة، وتسيب الباقي براحة.", "st": ["اسأل نفسك قبل ما ترد: \"الكلام ده هيغيّر حاجة ولا هيطوّل بس؟\" لو مش هيغيّر، اسكت.", "اتفق مع نفسك على جملة خروج جاهزة: \"ممكن نكون شايفين الموضوع بشكل مختلف، وربنا يهدينا\". قولها وامشِ.", "لو الدماغ بتلف على رد، اكتبه في الملاحظات وما تبعتوش. بعد ساعة غالبًا مش هتحتاجه.", "قبل أي نقاش حامي، خد نفس عميق وقول في سرك \"اللهم اجعلني من الصامتين عن اللغو\"."], "mo": "اللحظة اللي تحس فيها إنك عايز تثبت إنك صح: خد نفَس، وقول جملة الخروج، وغيّر الموضوع أو اتحرك من المكان.", "q": [["وَلَا تَسْتَوِى ٱلْحَسَنَةُ وَلَا ٱلسَّيِّئَةُ ۚ ٱدْفَعْ بِٱلَّتِى هِىَ أَحْسَنُ فَإِذَا ٱلَّذِى بَيْنَكَ وَبَيْنَهُۥ عَدَٰوَةٌۭ كَأَنَّهُۥ وَلِىٌّ حَمِيمٌۭ", "سُورَةُ فُصِّلَتۡ (34)"]], "s": [["أنا زعيم ببيت في ربض الجنة لمن ترك المراء وإن كان محقا", "سنن أبي داود (4800) · حسن (الألباني)"], ["ما ضل قوم بعد هدى كانوا عليه إلا أوتوا الجدل", "جامع الترمذي (3253) · حسن (دار السلام)"]], "sl": ["باب كامل في آفات اللسان منها المراء والجدال. إشارة للمصدر وليست اقتباسًا حرفيًّا. — إحياء علوم الدين للغزالي، كتاب آفات اللسان"], "ru": [], "sf": 0}, "nh22": {"nm": "الوعد من غير التزام", "neg": 1, "why": "الواحد بيوعد عشان يطيّب خاطر أو يهرب من إحراج. النية طيبة، لكن الوعد اللي بيتكسر بيكسر الثقة. الحل مش إنك ترفض كل حاجة، الحل إنك تعد بس بحاجة تقدر تنفذها.", "st": ["قاعدة \"بكرة أرد عليك\": ما تردش على طلب جديد في نفس اللحظة. قول \"هشوف وأرجعلك\".", "أي وعد بتقوله، سجّله فورًا في ملاحظة أو تذكير بميعاده. لو ما اتسجلش، ما تقولوش.", "اتعوّد تقول \"إن شاء الله\" بنية حقيقية: إنت هتحاول، والنتيجة على ربنا. ومش بديل عن الجدية.", "مرة في الأسبوع راجع وعودك المفتوحة: نفّذ أو اعتذر بوضوح أو اتفق على ميعاد جديد."], "mo": "لما تلاقيك قلت \"هعمل كده\" وانت مش متأكد: ارجع فورًا وقول \"الأحسن أقولك بعد ما أتأكد من وقتي\".", "q": [["يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ لِمَ تَقُولُونَ مَا لَا تَفْعَلُونَ", "سُورَةُ الصَّفِّ (2)"], ["كَبُرَ مَقْتًا عِندَ ٱللَّهِ أَن تَقُولُوا۟ مَا لَا تَفْعَلُونَ", "سُورَةُ الصَّفِّ (3)"], ["وَلَا تَقْرَبُوا۟ مَالَ ٱلْيَتِيمِ إِلَّا بِٱلَّتِى هِىَ أَحْسَنُ حَتَّىٰ يَبْلُغَ أَشُدَّهُۥ ۚ وَأَوْفُوا۟ بِٱلْعَهْدِ ۖ إِنَّ ٱلْعَهْدَ كَانَ مَسْـُٔولًۭا", "سُورَةُ الإِسۡرَاءِ (34)"], ["وَلَا تَقُولَنَّ لِشَا۟ىْءٍ إِنِّى فَاعِلٌۭ ذَٰلِكَ غَدًا إِلَّآ أَن يَشَآءَ ٱللَّهُ ۚ وَٱذْكُر رَّبَّكَ إِذَا نَسِيتَ وَقُلْ عَسَىٰٓ أَن يَهْدِيَنِ رَبِّى لِأَقْرَبَ مِنْ هَٰذَا رَشَدًۭا", "سُورَةُ الكَهۡفِ (23-24)"]], "s": [["وإذا وعد أخلف", "صحيح البخاري (33)"]], "sl": ["«ما عرضت قولي على عملي إلا خشيت أن أكون مكذبا» — إبراهيم التيمي (تابعي) نقله البخاري في كتاب الإيمان، باب خوف المؤمن من أن يحبط عمله"], "ru": [], "sf": 0}, "nh23": {"nm": "الكلام فيما لا يعنيك", "neg": 1, "why": "الفضول والدردشة بتحسسنا إننا جزء من الحكاية. بس أغلب الوقت بتاخد من طاقتك وسمعتك من غير مقابل. بنخفّف منها بالتدريج، مش بالصمت التام.", "st": ["قبل ما تدخل في كلام عن حد أو موضوع، اسأل: \"ده يخصني؟ ده يفيد؟ ده يتقال في وشه؟\"", "جهّز جملة محايدة: \"ربنا يصلح الحال\" وبدّل الموضوع.", "اخرج من الجروبات اللي أغلب كلامها نميمة أو اكتم إشعاراتها.", "حط لنفسك تحدي يوم واحد: يوم من غير تعليق على حد غايب."], "mo": "لما تحس إنك على وشك تحكي عن حد: اكتم الجملة وقول في سرك \"قل خيرًا أو اصمت\" وغيّر الموضوع.", "q": [["لَّا خَيْرَ فِى كَثِيرٍۢ مِّن نَّجْوَىٰهُمْ إِلَّا مَنْ أَمَرَ بِصَدَقَةٍ أَوْ مَعْرُوفٍ أَوْ إِصْلَٰحٍۭ بَيْنَ ٱلنَّاسِ ۚ وَمَن يَفْعَلْ ذَٰلِكَ ٱبْتِغَآءَ مَرْضَاتِ ٱللَّهِ فَسَوْفَ نُؤْتِيهِ أَجْرًا عَظِيمًۭا", "سُورَةُ النِّسَاءِ (114)"], ["وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِۦ عِلْمٌ ۚ إِنَّ ٱلسَّمْعَ وَٱلْبَصَرَ وَٱلْفُؤَادَ كُلُّ أُو۟لَٰٓئِكَ كَانَ عَنْهُ مَسْـُٔولًۭا", "سُورَةُ الإِسۡرَاءِ (36)"], ["مَّا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌۭ", "سُورَةُ قٓ (18)"], ["يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱجْتَنِبُوا۟ كَثِيرًۭا مِّنَ ٱلظَّنِّ إِنَّ بَعْضَ ٱلظَّنِّ إِثْمٌۭ ۖ وَلَا تَجَسَّسُوا۟ وَلَا يَغْتَب بَّعْضُكُم بَعْضًا ۚ أَيُحِبُّ أَحَدُكُمْ أَن يَأْكُلَ لَحْمَ أَخِيهِ مَيْتًۭا فَكَرِهْتُمُوهُ ۚ وَٱتَّقُوا۟ ٱللَّهَ ۚ إِنَّ ٱللَّهَ تَوَّابٌۭ رَّحِيمٌۭ", "سُورَةُ الحُجُرَاتِ (12)"]], "s": [["من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت", "صحيح البخاري (6018)"]], "sl": ["هذا شرح معروف للمعنى. أحلتُ للكتاب ولم أنقل نصًّا، وسند الحديث نفسه مختلف في درجته فتركته من الاستشهاد. — جامع العلوم والحكم لابن رجب، شرح الحديث الثاني عشر من الأربعين النووية (من حسن إسلام المرء تركه ما لا يعنيه)"], "ru": [], "sf": 0}, "nh24": {"nm": "إيذاء الناس بالمزاح", "neg": 1, "why": "الهزار جزء حلو من الحياة، والنبي كان بيمزح ولا يقول إلا حقًّا. المشكلة لما الضحك يبقى على حساب حد. نفلتر بس اللي بيجرح.", "st": ["اختبار سريع قبل الهزار: \"لو حد قال علي الجملة دي، هضحك فعلًا؟\" لو لأ، ما تقولهاش.", "خلي هزارك على نفسك أو على المواقف، مش على شكل حد أو أصله أو ضعفه.", "لو شفت وش حد اتغيّر بعد جملة، اعتذر فورًا وبسيطة: \"آسف، ما قصدتش أضايقك\".", "اختار شخص قريب واسأله بصراحة: \"في هزار مني بيضايقك؟\""], "mo": "لما حد يسكت أو يضحك ضحكة مجاملة بعد جملتك: اعتذر في نفس اللحظة قدام الناس لو كان قدامهم.", "q": [["يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ لَا يَسْخَرْ قَوْمٌۭ مِّن قَوْمٍ عَسَىٰٓ أَن يَكُونُوا۟ خَيْرًۭا مِّنْهُمْ وَلَا نِسَآءٌۭ مِّن نِّسَآءٍ عَسَىٰٓ أَن يَكُنَّ خَيْرًۭا مِّنْهُنَّ ۖ وَلَا تَلْمِزُوٓا۟ أَنفُسَكُمْ وَلَا تَنَابَزُوا۟ بِٱلْأَلْقَٰبِ ۖ بِئْسَ ٱلِٱسْمُ ٱلْفُسُوقُ بَعْدَ ٱلْإِيمَٰنِ ۚ وَمَن لَّمْ يَتُبْ فَأُو۟لَٰٓئِكَ هُمُ ٱلظَّٰلِمُونَ", "سُورَةُ الحُجُرَاتِ (11)"]], "s": [["وَيْلٌ لِلَّذِي يُحَدِّثُ فَيَكْذِبُ لِيُضْحِكَ بِهِ الْقَوْمَ وَيْلٌ لَهُ", "سنن أبي داود (4990) · حسن (الألباني)"], ["بحسب امرئ من الشر أن يحقر أخاه المسلم", "صحيح مسلم (2564)"], ["إن العبد ليتكلم بالكلمة من رضوان الله لا يلقي لها بالا يرفع الله بها درجات", "صحيح البخاري (6478)"]], "sl": [], "ru": [], "sf": 0}, "nh25": {"nm": "السكوت وقت الحاجة للكلام", "neg": 1, "why": "ساعات بنسكت خوف من الصدام أو من إننا نكون تقيلين. ده طبيعي. لكن في مواقف الكلمة الهادية بتحمي حق أو بتصلح حاجة. الهدف مش الخناقة، الهدف جملة واحدة محترمة.", "st": ["اعرف إيه المواقف اللي بتسكت فيها (الشغل؟ العيلة؟) وحضّر جملة قصيرة تتقال بهدوء.", "استخدم صيغة \"أنا\": \"أنا مش مرتاح للموضوع ده\" بدل \"إنت غلطان\".", "لو مش قادر في وقتها، قولها بعدين على انفراد: \"كنت عايز أقولك حاجة\".", "ابدأ بمواقف صغيرة، وزوّد الشجاعة بالتدريج."], "mo": "لما تحس إن في ظلم أو غلط وإنت ساكت: خد نفس وقول جملة واحدة بهدوء، ومش لازم تكسب النقاش.", "q": [["وَلْتَكُن مِّنكُمْ أُمَّةٌۭ يَدْعُونَ إِلَى ٱلْخَيْرِ وَيَأْمُرُونَ بِٱلْمَعْرُوفِ وَيَنْهَوْنَ عَنِ ٱلْمُنكَرِ ۚ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ", "سُورَةُ آلِ عِمۡرَانَ (104)"], ["يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ ٱللَّهَ وَقُولُوا۟ قَوْلًۭا سَدِيدًۭا", "سُورَةُ الأَحۡزَابِ (70)"], ["إِنَّ ٱللَّهَ يَأْمُرُ بِٱلْعَدْلِ وَٱلْإِحْسَٰنِ وَإِيتَآئِ ذِى ٱلْقُرْبَىٰ وَيَنْهَىٰ عَنِ ٱلْفَحْشَآءِ وَٱلْمُنكَرِ وَٱلْبَغْىِ ۚ يَعِظُكُمْ لَعَلَّكُمْ تَذَكَّرُونَ", "سُورَةُ النَّحۡلِ (90)"]], "s": [["الدين النصيحة", "صحيح مسلم (55)"], ["من رأى منكم منكرا فليغيره بيده فإن لم يستطع فبلسانه فإن لم يستطع فبقلبه", "صحيح مسلم (49)"]], "sl": [], "ru": [], "sf": 0}, "nh27": {"nm": "الكِبر", "neg": 1, "why": "الكبر مش معناه إنك وحش. غالبًا هو درع بيحمي إحساس بالنقص أو الخوف من الرفض. وإدراكك له أول خطوة، وتواضعك بيريّحك قبل ما يريّح غيرك.", "st": ["اعمل خدمة صغيرة ملهاش جمهور كل يوم: شيل حاجة، رتّب، ساعد حد من غير ما تقول.", "لما حد ينصحك أو يصححك، قول \"جزاك الله خير\" وبعدين فكّر في الكلام لوحدك.", "اكتب 3 حاجات في الأسبوع اتعلمتها من ناس \"أقل\" منك في الشهرة أو المنصب.", "تجنّب مقارنات الأفضلية في الكلام (\
