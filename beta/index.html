@@ -698,6 +698,24 @@ window.TABLAB={goals:'أهدافي'};
       f.formatToParts(dt).forEach(function(x){o[x.type]=x.value});return {d:Number(o.day),m:Number(o.month),y:Number(o.year)}}catch(e){return null}
   }
   function hmonthName(dt){try{return dt.toLocaleDateString('ar-EG-u-ca-islamic-umalqura',{month:'long',year:'numeric'})}catch(e){return ''}}
+
+  function yearMapHTML(byDay){
+    var Y=new Date().getFullYear(),MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    var h='<div class="sec"><b>نشاط السنة · '+ar(Y)+'</b></div><div class="qc"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">';
+    for(var m=0;m<12;m++){
+      var first=new Date(Y,m,1),days=new Date(Y,m+1,0).getDate(),pad=first.getDay(),cells='',p,d,iso,n,col,op;
+      for(p=0;p<pad;p++)cells+='<i style="display:block;width:6px;height:6px"></i>';
+      for(d=1;d<=days;d++){
+        iso=Y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2);
+        n=byDay[iso];col='#232b3d';op='.6';
+        if(n!==undefined){col=RANK[rank(n)].ac;op='1'}
+        cells+='<i style="display:block;width:6px;height:6px;border-radius:2px;background:'+col+';opacity:'+op+'"></i>';
+      }
+      h+='<div><div style="font-size:11px;color:#8f99ae;margin-bottom:4px">'+MN[m]+'</div><div style="display:grid;grid-template-columns:repeat(7,6px);gap:2px;justify-content:start">'+cells+'</div></div>';
+    }
+    h+='</div><div class="hint" style="margin-top:8px">كل مربع ليلة. لو فيها سجل بياخد لون مرتبتها، ورمادي معناها مفيش سجل.</div></div>';
+    return h;
+  }
   function calendarHTML(byDay){
     var hp=hparts(new Date());if(!hp)return '';
     var d=new Date();
@@ -853,6 +871,7 @@ window.TABLAB={goals:'أهدافي'};
       }
       h+='<div class="hint">بناءً على '+ar(ks.length)+' ليلة مسجلة.</div></div>';
       h+=calendarHTML(s.byDay);
+      h+=yearMapHTML(s.byDay);
       h+='<div class="sec"><b>كل السجلات</b></div>';
       d.recs.slice().reverse().forEach(function(r){var L=recLine(r),rq=RANK[L.i];
         h+='<div class="rec"><div class="t">'+hij(r.d)+'</div><div class="n">'+num(L.t)+' آية</div><span class="badge" style="color:'+rq.ac+';background:'+rq.ac+'22;border:1px solid '+rq.ac+'55">'+rq.n+'</span><div class="rg">🌙 '+L.txt+'</div><button class="qx" style="margin-top:8px" data-del="'+r.id+'">امسح السجل</button></div>'});
