@@ -852,3 +852,247 @@ locRestore();render();try{window.__firstRender=Math.round(performance.now());win
 try{mergeStart()}catch(e){}
 if(hasGS()){google.script.run.withSuccessHandler(function(r){if(r&&r.ok){merge(r.items||[]);if(r.logs&&r.logs.length)tmerge(r.logs);if(r.wt){WT=(r.wt||[]).filter(function(x){return !x.del});wtPersist()}setDot(true);render();if(Object.keys(S.pend).length)sync();if(Object.keys(Tpend).length)tsync()}}).withFailureHandler(function(){setDot(false)}).getBoot()}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&hasGS())google.script.run.withSuccessHandler(function(r){if(r&&r.ok){tmerge(r.logs||[]);render()}}).getTrack()});
+
+/* ================= أهدافي — عداد الاستغفار =================
+   نفس مصدر بيانات العداد القديم (نفس مشروع الأبس سكريبت ونفس الشيت).
+   الأرقام بتتقري وتتكتب من نفس المدخل، فالرقم في المكانين مايتعارضش أبدًا. */
+var IST_EP='https://script.google.com/macros/s/AKfycbwd2xU3x5bvz8xF3hr4t2RxUcbZVJbs0XHtMLRSTWSsTKWKK7GgU471cbkRQ4tXovh1SA/exec';
+var ISTK='rayeq_ist_v1';
+var IST={days:{},ts:0,pend:[],ok:0,n:0,mult:12,sub:'ctr',busy:0,err:'',last:null,tried:0};
+(function(){try{var s=JSON.parse(localStorage.getItem(ISTK)||'null');
+  if(s&&typeof s==='object'){IST.days=s.days||{};IST.ts=s.ts||0;IST.pend=s.pend||[];IST.ok=s.ok||0;IST.n=s.n||0;IST.mult=s.mult||12;IST.last=s.last||null}
+}catch(e){}})();
+function istSave(){try{localStorage.setItem(ISTK,JSON.stringify({days:IST.days,ts:IST.ts,pend:IST.pend,ok:IST.ok,n:IST.n,mult:IST.mult,last:IST.last}))}catch(e){}}
+function istSum(d){var t=0,k;for(k in d)if(Object.prototype.hasOwnProperty.call(d,k))t+=Number(d[k])||0;return t}
+function istToday(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function istAr(n){var s=String(Math.round(Number(n)||0)),o='',i;
+  for(i=0;i<s.length;i++)o+='٠١٢٣٤٥٦٧٨٩'.charAt(Number(s.charAt(i)));
+  return o}
+function istJsonp(url,cb){
+  var name='istcb'+Math.random().toString(36).slice(2,9),done=false,s=document.createElement('script');
+  var t=setTimeout(function(){fin({ok:false,err:'timeout'})},15000);
+  function fin(r){if(done)return;done=true;clearTimeout(t);try{delete window[name]}catch(e){window[name]=undefined}
+    try{if(s.parentNode)s.parentNode.removeChild(s)}catch(e){}cb(r||{})}
+  window[name]=function(r){fin(r)};
+  s.onerror=function(){fin({ok:false,err:'net'})};
+  s.src=url+(url.indexOf('?')<0?'?':'&')+'cb='+name;
+  document.head.appendChild(s);
+}
+function istApply(o){if(!o)return;
+  if(o.t==='add'){var v=Math.round((Number(IST.days[o.d])||0)+(Number(o.n)||0));if(v>0)IST.days[o.d]=v;else delete IST.days[o.d]}
+  else if(o.t==='reset'){var k;for(k in IST.days)delete IST.days[k]}
+  else if(o.t==='set'){var k2;for(k2 in IST.days)delete IST.days[k2];var x=o.days||{};for(k2 in x)IST.days[k2]=x[k2]}
+}
+function istAdd(n,keep){n=Math.round(Number(n)||0);if(!n)return;
+  var o={i:'g-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),t:'add',d:istToday(),n:n};
+  IST.pend.push(o);if(keep)IST.last=o;istApply(o);istSave();istRender();istPush();
+}
+function istUndo(){var last=IST.last;
+  if(!last){toast('مفيش حاجة تترجع');return}
+  var i,idx=-1;for(i=0;i<IST.pend.length;i++)if(IST.pend[i].i===last.i)idx=i;
+  if(idx>-1){IST.pend.splice(idx,1);istApply({t:'add',d:last.d,n:-last.n});IST.last=null;istSave();istRender();toast('اتشال آخر تسجيل')}
+  else{IST.last=null;istSave();istAdd(-last.n,0);toast('اترجع آخر تسجيل')}
+}
+function istPush(){
+  if(IST.busy||!IST.pend.length)return;
+  IST.busy=1;var chunk=IST.pend.slice(0,40);
+  istJsonp(IST_EP+'?api=push&_='+Date.now()+'&ops='+encodeURIComponent(JSON.stringify(chunk)),function(r){
+    IST.busy=0;
+    if(r&&r.ok&&r.days){
+      var sent={},i;for(i=0;i<chunk.length;i++)sent[chunk[i].i]=1;
+      IST.pend=IST.pend.filter(function(o){return !sent[o.i]});
+      IST.days=r.days;IST.ts=Number(r.ts)||IST.ts;IST.ok=Date.now();IST.err='';
+      var j;for(j=0;j<IST.pend.length;j++)istApply(IST.pend[j]);
+      istSave();istRender();
+      if(IST.pend.length)setTimeout(istPush,300);
+    }else{
+      IST.err=(r&&r.err)||'net';istSave();istRender();
+      setTimeout(function(){if(IST.pend.length)istPush()},20000);
+    }
+  });
+}
+function istPull(force){
+  var now=Date.now();
+  if(!force&&IST.tried&&now-IST.tried<45000)return;
+  IST.tried=now;
+  istJsonp(IST_EP+'?api=state&_='+now,function(r){
+    if(r&&r.ok&&r.days){
+      if(!IST.pend.length){IST.days=r.days;IST.ts=Number(r.ts)||IST.ts}
+      IST.ok=Date.now();IST.err='';
+      istSave();istRender();
+      if(IST.pend.length)istPush();
+    }else{IST.err=(r&&r.err)||'net';istSave();istRender()}
+  });
+}
+function istLine(t){
+  if(t<=0)return 'ابدأ بخطوة صغيرة. استغفار واحد النهاردة أحسن من ولا حاجة.';
+  if(t<100)return 'بداية حلوة. كمّل وانت مش مستعجل.';
+  if(t<1000)return 'ربنا يثبتك. كل استغفار بيفرق.';
+  if(t<10000)return 'ما شاء الله. لسانك اتعود، كمّل يا بطل.';
+  return 'ما شاء الله عليك. ربنا يتقبل منك ويغفر لك ولوالديك.';
+}
+function istCard(){
+  var tot=istSum(IST.days),td=Number(IST.days[istToday()]||0);
+  var h='<div class="gcard"><div class="gtot">'+istAr(tot)+'</div><div class="glab">إجمالي الاستغفار</div>';
+  h+='<div class="gtd"><span>النهاردة</span><b>'+istAr(td)+'</b></div></div>';
+  h+='<div class="gnote" style="text-align:center;background:none;box-shadow:none;color:#7A6A4A;font-weight:600">'+istLine(tot)+'</div>';
+  h+='<div class="gmult">';
+  var ms=[1,3,6,9,12],i;
+  for(i=0;i<ms.length;i++)h+='<button class="gm'+(IST.mult===ms[i]?' on':'')+'" data-ist="mult:'+ms[i]+'">×'+istAr(ms[i])+'</button>';
+  h+='</div>';
+  h+='<button class="gbig" data-ist="add">استغفر</button>';
+  h+='<div class="gq"><button data-ist="add:10">+١٠</button><button data-ist="add:100">+١٠٠</button><button data-ist="add:1000">+١٠٠٠</button><button data-ist="undo">تراجع</button></div>';
+  var pn=IST.pend.length,msg,cls='gsync';
+  if(pn){msg='📴 فيه '+istAr(pn)+' تسجيل محفوظ على الموبايل ولسه ماوصلش. هيتزامن لوحده أول ما النت يرجع.'}
+  else if(IST.err){msg='مش قادر أوصل للسيرفر دلوقتي. اللي سجلته محفوظ وهيتزامن لوحده.'}
+  else if(IST.ok){msg='متزامن ✓ نفس رقم العداد القديم';cls+=' ok'}
+  else{msg='بيحاول يزامن…'}
+  h+='<div class="'+cls+'">'+msg+'</div>';
+  h+='<div class="gnote">الرقم ده هو نفسه اللي في العداد القديم — الاتنين بيقروا ويكتبوا في نفس البيانات، فمستحيل يختلفوا.</div>';
+  return h;
+}
+function istLog(){
+  var ks=[],k;for(k in IST.days)if(Object.prototype.hasOwnProperty.call(IST.days,k))ks.push(k);
+  ks.sort();ks.reverse();
+  var tot=istSum(IST.days),h='<div class="gnote" style="text-align:center"><b style="font-size:17px">'+istAr(tot)+'</b> استغفار في '+istAr(ks.length)+' يوم</div>';
+  if(!ks.length)return h+'<div class="gnote" style="text-align:center">لسه مفيش أيام مسجلة.</div>';
+  var mx=0,i;for(i=0;i<ks.length;i++)mx=Math.max(mx,Number(IST.days[ks[i]])||0);
+  h+='<div class="gnote">';
+  for(i=0;i<ks.length&&i<30;i++){
+    var v=Number(IST.days[ks[i]])||0,p=mx?Math.round(v/mx*100):0;
+    h+='<div style="margin:0 0 9px"><div class="gday" style="border:0;padding:0 0 2px"><span>'+ks[i]+'</span><b>'+istAr(v)+'</b></div><div class="gbar"><i style="width:'+p+'%"></i></div></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function vGoals(){
+  if(IST.sub==='ctr'||!IST.sub)istPull(0);
+  var h='<div class="glt">🎯 أهدافي</div>';
+  h+='<div class="gsub"><button class="gst'+(IST.sub!=='log'&&IST.sub!=='q'?' on':'')+'" data-ist="sub:ctr">🕌 العداد</button>'
+   +'<button class="gst'+(IST.sub==='log'?' on':'')+'" data-ist="sub:log">📅 السجل</button>'
+   +'<button class="gst'+(IST.sub==='q'?' on':'')+'" data-ist="sub:q">🧭 خطتي</button></div>';
+  h+=IST.sub==='log'?istLog():(IST.sub==='q'?vQ():istCard());
+  return h;
+}
+function istRender(){if(typeof tab!=='undefined'&&tab==='goals')render()}
+function istAct(a){
+  if(!a)return;
+  if(a==='sub:ctr'){IST.sub='ctr';istRender();return}
+  if(a==='sub:log'){IST.sub='log';istRender();return}
+  if(a==='sub:q'){IST.sub='q';istRender();return}
+  if(a==='add'){istAdd(IST.mult,1);return}
+  if(a==='undo'){istUndo();return}
+  if(a.indexOf('add:')===0){istAdd(Number(a.slice(4))||0,1);return}
+  if(a.indexOf('mult:')===0){IST.mult=Number(a.slice(5))||1;istSave();istRender();return}
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==document){
+    if(t.getAttribute){var a=t.getAttribute('data-ist');if(a){istAct(a);return}}
+    t=t.parentNode;
+  }
+},false);
+
+/* ============ خطتي — برنامج شخصي (سري) ============
+   البيانات على الجهاز وفي الشيت المحمي بتاعه بس (نفس مسار مزامنة المتابعة).
+   مفيش أي اسم أو تفصيلة تعرّف صاحب التطبيق في الكود ده. */
+var QK='rayeq_q_v1';
+var Q={stage:1,since:'',best:0,won:0,log:[],wk:[]};
+(function(){try{var s=JSON.parse(localStorage.getItem(QK)||'null');
+  if(s&&s.log){Q.stage=s.stage||1;Q.since=s.since||'';Q.best=s.best||0;Q.won=s.won||0;Q.log=s.log||[];Q.wk=s.wk||[]}
+}catch(e){}})();
+var QST=[
+ {n:1,nm:'تشوف اللحظة',dd:7,goal:'تمسك اللحظة اللي قبل الفتح وتسجلها، مش إنك تبطل من أول يوم.',
+  tk:['سجّل أي رغبة أو وقعة في السجل.','سطر واحد: «إيه أكتر حاجة ضايقتني النهاردة؟»','مرة وانت هادي: افتح «وقفة» واقراها.'],nt:''},
+ {n:2,nm:'تكسّر السلسلة',dd:14,goal:'يبقى فيه خطوة زيادة بين الرغبة والتطبيق.',
+  tk:['التطبيقين يتشالوا من الموبايل خالص (مسح أو تعطيل).','لو محتاج إنستجرام للشغل: من المتصفح بس، ومن غير تسجيل دخول محفوظ.','X يتشال نهائي.','«حساب معين»: mute أو block، وفتح البروفايل ده يتسجل كوقعة على طول.','وقت إقفال قبل النوم بنص ساعة.'],
+  nt:'أصعب يومين هما الأولانيين، وبعدها بيهدى. لو حصل ورجعت، ده مش نهاية.'},
+ {n:3,nm:'بروتوكول الضيق',dd:21,goal:'الإحساس بالاختناق يتصرّف قبل ما يتحول لفتح.',
+  tk:['تفريغ ٣ دقايق: اكتب اللي مضايقك.','حركة: ١٠ دقايق مشي أو ٢٠ عدة.','سجّل.'],nt:'الإعجاب مش الذنب، اللي بتعمله بعده هو اللي بيتحسب.'},
+ {n:4,nm:'ساعة الخطر',dd:30,goal:'بديل في نفس الوقت اللي كان بيفتح فيه.',
+  tk:['روتين إقفال بعد الشغل مباشرة، ٩٠ ثانية: اقفل الشاشات، اغسل وشك، نام.','ورد القرآن في نفس التوقيت.'],nt:''},
+ {n:5,nm:'تثبيت',dd:0,goal:'مراجعة أسبوعية بس. مفيش تصفير.',tk:['مراجعة أسبوعية: سؤالين وخلاص.'],nt:''}
+];
+function qSave(){try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}qMirror()}
+function qMirror(){try{if(typeof tsetx==='function')tsetx('q',Q.log.length,JSON.stringify({s:Q.stage,f:Q.since,b:Q.best,w:Q.won,l:Q.log.slice(-300)}))}catch(e){}}
+function qDay(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function qAdd(r){Q.log.push({t:new Date().toISOString(),i:QD.i,s:QD.s,g:QD.g,r:r});
+  if(r==='w'){Q.won++}else{Q.best=Math.max(Q.best,qStreak())}
+  if(!Q.since)Q.since=qDay();qSave();qRender();toast(r==='w'?'اتسجل: عدّت ✓':'اتسجل. الوقعة معلومة مش نهاية 🤍')}
+function qDaysMap(){var m={},i,e,k;for(i=0;i<Q.log.length;i++){e=Q.log[i];k=String(e.t||'').slice(0,10);if(!m[k])m[k]={slip:0,won:0};if(e.r==='s')m[k].slip++;else m[k].won++}return m}
+function qStreak(){var m=qDaysMap(),ks=[],k;for(k in m)ks.push(k);ks.sort();
+  var best=0,cur=0,prev='',i;
+  for(i=0;i<ks.length;i++){var d=ks[i];if(m[d].slip){cur=0;prev=d;continue}
+    if(prev){var gap=Math.round((new Date(d+'T12:00:00')-new Date(prev+'T12:00:00'))/864e5);cur=(gap===1)?cur+1:1}else cur=1;
+    prev=d;if(cur>best)best=cur}
+  if(!prev&&ks.length)best=1;
+  return Math.max(best,Q.best||0)}
+function qTop(o){var k,b='—',m=0;for(k in o)if(o[k]>m){m=o[k];b=k+' ('+ar(m)+')'}return b}
+function qStats(){var won=0,slip=0,h={},s={},g={},i,e;
+  for(i=0;i<Q.log.length;i++){e=Q.log[i];if(e.r==='s')slip++;else won++;
+    var hh=Number(String(e.t||'').slice(11,13));
+    if(!isNaN(hh)){var b=hh<6?'فجر (١٢-٦)':hh<12?'صباح (٦-١٢)':hh<17?'ظهر (١٢-٥)':hh<22?'مسا (٥-١٠)':'ليل (١٠-١٢)';h[b]=(h[b]||0)+1}
+    if(e.s)s[e.s]=(s[e.s]||0)+1;if(e.g)g[e.g]=(g[e.g]||0)+1}
+  return {won:won,slip:slip,h:h,s:s,g:g,best:qStreak()}}
+function qMonth(){var m=qDaysMap(),now=new Date(),mk=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2);
+  var pm=new Date(now.getFullYear(),now.getMonth()-1,15),pk=pm.getFullYear()+'-'+('0'+(pm.getMonth()+1)).slice(-2);
+  var a=0,b=0,k;for(k in m){if(k.slice(0,7)===mk)a+=m[k].slip;if(k.slice(0,7)===pk)b+=m[k].slip}
+  return {a:a,b:b}}
+function vQ(){
+  var st=QST[Q.stage-1]||QST[0],i,h='',s=qStats();
+  h+='<div class="qv"><div class="qh">'+esc(st.nm)+' · مرحلة '+ar(st.n)+' من ٥</div>';
+  h+='<div class="qs">'+esc(st.goal)+'</div>';
+  for(i=0;i<st.tk.length;i++)h+='<div class="qtask"><i>✓</i><span>'+esc(st.tk[i])+'</span></div>';
+  if(st.nt)h+='<div class="qnote">'+esc(st.nt)+'</div>';
+  h+='</div>';
+  h+='<div class="qv"><div class="qh">سجل النهاردة</div><div class="qs">عدّت: '+ar(s.won)+' · وقعت: '+ar(s.slip)+' · أطول سلسلة: '+ar(s.best)+' يوم</div>';
+  h+='<div class="qrow" style="margin-top:8px"><button data-q="log">سجّل دلوقتي</button><button data-q="stop">افتح وقفة</button></div></div>';
+  h+='<div class="qv"><div class="qh">داتابيزي</div>';
+  if(!Q.log.length)h+='<div class="qs">لسه مفيش تسجيلات. أول ما تسجل، الأنماط هتظهر هنا لوحدها.</div>';
+  else{h+='<div class="qs">أكتر وقت: '+esc(qTop(s.h))+'<br>أكتر حالة قبلها: '+esc(qTop(s.s))+'<br>أكتر باب: '+esc(qTop(s.g))+'<br>مرات عدّت: '+ar(s.won)+' · مرات وقعت: '+ar(s.slip)+'</div>';}
+  h+='</div>';
+  h+='<div class="qv"><div class="qh">لو وقعت</div><div class="qs">١) استغفر ١٠٠ ← العداد.<br>٢) سجّل الحادثة.<br>٣) «الوقعة معلومة، مش نهاية. المرحلة زي ما هي.»<br>٤) خطوة رجوع واحدة: اقفل التطبيق وامشي ٦٠ خطوة، أو نام.</div>';
+  h+='<div class="qrow" style="margin-top:8px"><button data-q="ist">استغفر ١٠٠</button><button data-q="log">سجّل</button></div></div>';
+  h+='<div class="qv"><div class="qh">مراجعة الأسبوع</div><div class="qs">أنهي وقت في الأسبوع كان أصعب؟ وإيه الحاجة الصغيرة اللي نفعت؟</div>';
+  h+='<div class="qrow" style="margin-top:8px"><button data-q="wk">اكتب المراجعة</button></div></div>';
+  h+='<div class="qmin">التاب ده على جهازك ومخزنك إنت بس.<br>لو الإرهاق أو النوم بقى صعب على طول، الحكاية أكبر من برنامج، وقولها للدكتور اللي متابعه.</div>';
+  return h;
+}
+var QD={i:3,s:'',g:''};
+function qChips(box,arr,key){
+  var el=$(box);if(!el)return;var h='',i;
+  for(i=0;i<arr.length;i++)h+='<button type="button" data-qc="'+key+':'+esc(arr[i])+'" class="'+(QD[key]===arr[i]?'on':'')+'">'+esc(arr[i])+'</button>';
+  el.innerHTML=h}
+function qLogOpen(){
+  QD={i:3,s:'',g:''};
+  qChips('ql-i',['١','٢','٣','٤','٥'],'i');
+  qChips('ql-s',['إرهاق','ضيق','لوحدي','متضايق من حاجة','تاني'],'s');
+  qChips('ql-g',['إنستجرام','X','تاني'],'g');
+  $('qlov').style.display='flex'}
+function qRender(){if(typeof tab!=='undefined'&&tab==='goals'&&IST.sub==='q')render()}
+function qAct(a){
+  if(a==='stop'){$('qov').style.display='flex';return}
+  if(a==='log'){qLogOpen();return}
+  if(a==='ist'){istAdd(100,1);return}
+  if(a==='wk'){var t=prompt('أصعب وقت في الأسبوع؟');if(t===null)return;var u=prompt('إيه الحاجة الصغيرة اللي نفعت؟')||'';Q.wk.push({d:qDay(),a:t,b:u});qSave();toast('اتحفظت المراجعة');return}
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==document){
+    if(t.getAttribute){var q=t.getAttribute('data-q');if(q){qAct(q);return}
+      var qc=t.getAttribute('data-qc');if(qc){var p=qc.split(':');QD[p[0]]=p[1];var box=p[0]==='i'?'ql-i':(p[0]==='s'?'ql-s':'ql-g');
+        var arr=p[0]==='i'?['١','٢','٣','٤','٥']:(p[0]==='s'?['إرهاق','ضيق','لوحدي','متضايق من حاجة','تاني']:['إنستجرام','X','تاني']);
+        qChips(box,arr,p[0]);return}}
+    t=t.parentNode;
+  }
+},false);
+function qWire(){
+  var f=$('qf');if(f)f.onclick=function(){$('qov').style.display='flex'};
+  var c=$('qclose');if(c)c.onclick=function(){$('qov').style.display='none'};
+  var ok=$('qok');if(ok)ok.onclick=function(){$('qov').style.display='none';qAdd('w')};
+  var lx=$('ql-x');if(lx)lx.onclick=function(){$('qlov').style.display='none'};
+  var w=$('ql-won');if(w)w.onclick=function(){$('qlov').style.display='none';qAdd('w')};
+  var sl=$('ql-slip');if(sl)sl.onclick=function(){$('qlov').style.display='none';qAdd('s')};
+}
+try{qWire()}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}});
