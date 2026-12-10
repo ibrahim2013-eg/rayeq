@@ -142,6 +142,9 @@
     window.__bip=e;try{localStorage.setItem('rayeq.bip',String(Date.now()))}catch(_){}
   });
   if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+    window.addEventListener('load',function(){
+      try{localStorage.setItem('rayeq.v','v7')}catch(e){}
+      navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
+    });
   }
 })();
