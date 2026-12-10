@@ -725,6 +725,9 @@ window.TABLAB={goals:'أهدافي'};
     return {t:t,i:i,txt:parts.join(' و ')+(r.witr?' والوتر':'')};
   }
   function render(){
+   try{render2()}catch(err){ov.innerHTML='<div class="qtop"><b>⚠️ خطأ</b><button class="qx" id="qcl">اقفل</button></div><div class="card" style="color:#ffb4b4;font-size:13px;line-height:1.8">'+String(err&&err.message||err)+'</div>'}
+  }
+  function render2(){
     var d=load(),ls=d.recs.length?rank(lastNight(d)):-1,R=RANK[ls<0?2:ls];
     if(ls<0)ov.style.background='linear-gradient(180deg,#0b1220 0%,#111a2e 55%,#050810 100%)';else theme(ls);
     var s=streaks(d),last=lastNight(d),best=0;
