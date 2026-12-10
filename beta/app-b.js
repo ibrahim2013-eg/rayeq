@@ -591,10 +591,10 @@ function vShifa(){
   qfont();
   var h='<button class="hback" data-habclose="1">‹ رجوع للمتابعة</button><div class="dwrap"><div class="dttl">🤲 آيات الشفاء</div>';
   h+='<div class="dwhy">ست آيات في القرآن ذكر الله فيها الشفاء. تُقرأ كلها في قعدة واحدة، صباحًا ومساءً، بنية الشفاء.</div>';
-  h+='<div class="dsec"><b>الآيات الستة</b>';
+  h+='<div class="shifa"><div class="shifa-in"><div class="dsec"><b>الآيات الستة</b>';
   for(var i=0;i<V.length;i++)h+='<div class="dq">«'+V[i][0]+'»<span class="dsrc">'+V[i][1]+'</span></div>';
   h+='</div>';
-  h+='<div class="dsec"><b>كمّل الأذكار</b><div class="dline">بعد الآيات، كمّل أذكار الصباح والمساء.</div><a class="plink" target="_top" href="https://www.islamweb.net/ar/library/index.php?ID=26079&amp;page=listing">أذكار الصباح والمساء كاملة — إسلام ويب</a></div>';
+  h+='<div class="dsec"><b>كمّل الأذكار</b><div class="dline">بعد الآيات، كمّل أذكار الصباح والمساء.</div><a class="plink" target="_top" href="https://www.islamweb.net/ar/library/index.php?ID=26079&amp;page=listing">أذكار الصباح والمساء كاملة — إسلام ويب</a></div></div></div>';
   h+='</div>';
   return h;
 }
