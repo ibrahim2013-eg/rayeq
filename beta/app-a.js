@@ -513,11 +513,11 @@ function render(){if(tab==='now')tab='hab';if(tab==='saved')tab='when';if(tab!==
   try{offBar()}catch(e){}var ob=$('offb');if(ob){var pn=Object.keys(S.pend).length+Object.keys(Tpend).length,off=(typeof navigator!=='undefined'&&navigator.onLine===false)||TFAIL;ob.style.display=off?'block':'none';ob.textContent=pn?('📴 مفيش نت. اللي عملته محفوظ على موبايلك ('+ar(pn)+') وهيتزامن لوحده أول ما النت يرجع'):'📴 مفيش نت. اللي هتعمله هيتحفظ على موبايلك وهيتزامن لوحده'}
   try{navApply()}catch(e){}
   var navs=document.querySelectorAll('#nav button');for(var i=0;i<navs.length;i++)navs[i].className=(navs[i].getAttribute('data-t')===tab||(navs[i].getAttribute('data-t')==='hab'&&/^(track|bad|chart)$/.test(tab)))?'on':'';
-  var m=$('main');$('cap').style.display=tab==='when'?'':'none';var xb=$('xlh');if(xb)xb.style.display=(tab==='home'||tab==='work'||tab==='wt')?'none':'';var eb=$('eidb');if(eb)eb.style.display=(tab==='ppl')?'':'none';
+  var m=$('main');$('cap').style.display=tab==='when'?'':'none';var xb=$('xlh');if(xb)xb.style.display=(tab==='home'||tab==='work'||tab==='wt'||tab==='goals')?'none':'';var eb=$('eidb');if(eb)eb.style.display=(tab==='ppl')?'':'none';
   if(tab==='rx'){var pxr=window.__pxr||(window.__pxr=document.createElement('div'));if(!window.PH){if(!window.__phB){window.__phB=1;m.innerHTML='<div class="card">بحمّل تاب الدواء…</div>';loadMod('Pharm',function(ok){window.__phB=0;if(ok){render()}else{var mm=document.getElementById('main');if(mm)mm.innerHTML='<div class="card">تاب الدواء مش متاح دلوقتي. جرّب تفتحه تاني.</div>'}})}return}if(window.CX)CX.unmount();if(m.firstChild!==pxr){m.innerHTML='';m.appendChild(pxr);PH.mount(pxr)}bind();return}
   if(tab==='ppl'){var cxr=window.__cxr||(window.__cxr=document.createElement('div'));if(!window.CX){if(!window.__cxB){window.__cxB=1;m.innerHTML='<div class="card">بحمّل جهات الاتصال…</div>';loadMod('Contacts',function(ok){window.__cxB=0;if(ok){render()}else{var mm=document.getElementById('main');if(mm)mm.innerHTML='<div class="card">جهات الاتصال مش متاحة دلوقتي. جرّب تفتحها تاني.</div>'}})}return}if(m.firstChild!==cxr){m.innerHTML='';m.appendChild(cxr);CX.mount(cxr)}bind();return}
   if(window.CX&&tab!=='ppl')CX.unmount();
-  if(tab==='home')m.innerHTML=vHome();else if(tab==='now')m.innerHTML=vNow();else if(tab==='when')m.innerHTML=vWhen();else if(tab==='where')m.innerHTML=vPlaces();else if(tab==='work')m.innerHTML=vWork();else if(tab==='wt')m.innerHTML=vWt();else if(tab==='hab')m.innerHTML=vHabHome();else if(tab==='chart')m.innerHTML=vChart();else if(tab==='track')m.innerHTML=hbBar(vTrack());else if(tab==='bad')m.innerHTML=hbBar(vBad());else if(!svTyping())m.innerHTML=vSaved();
+  if(tab==='home')m.innerHTML=vHome();else if(tab==='now')m.innerHTML=vNow();else if(tab==='when')m.innerHTML=vWhen();else if(tab==='where')m.innerHTML=vPlaces();else if(tab==='work')m.innerHTML=vWork();else if(tab==='wt')m.innerHTML=vWt();else if(tab==='hab')m.innerHTML=vHabHome();else if(tab==='goals')m.innerHTML=vGoals();else if(tab==='chart')m.innerHTML=vChart();else if(tab==='track')m.innerHTML=hbBar(vTrack());else if(tab==='bad')m.innerHTML=hbBar(vBad());else if(!svTyping())m.innerHTML=vSaved();
   var hs=$('hs'),hb=$('hs-b');
   if(HAB&&tab!=='ppl'){var _st=hb.scrollTop;hb.innerHTML=(VD?vdNote(1):'')+vHab(HAB);var _b=hb.querySelector('.hback');if(_b)_b.id='hs-x';hs.style.display='flex';hb.scrollTop=_st}else{hs.style.display='none'}
   bind();
@@ -1478,7 +1478,7 @@ function vTrackOld(){
   return h;
 }
 /* ---------- تنقل بالسحب وزرار الرجوع ---------- */
-var TABS=['when','hab','where','ppl','rx','work','wt'];
+var TABS=['when','hab','goals','where','ppl','rx','work','wt'];
 function pushTab(){}
 function goTabStep(d){var i=TABS.indexOf(/^(track|bad|chart)$/.test(tab)?'hab':tab),j=i+d;if(j<0||j>=TABS.length)return;tab=TABS[j];sub=null;render();pushTab()}
 var BK={last:0},BKD=0;
@@ -1631,7 +1631,7 @@ function vRep(){
     var names=top.slice(0,2).map(function(x){return x[0]});
     h+='<div class="rtip"><b>بكرة ركّز على: '+names.join(' و ')+'</b><br>مش لازم كل حاجة. ابدأ بحاجة واحدة صغيرة في '+names[0]+' وأول ما تخلصها سجّلها — الباقي هييجي لوحده.</div>';
   }else if(!miss.length){
-    h+='<div class="rtip"><b>يومك مكتمل 🌿</b><br>نوم هادي، وبكرة يوم جديد.</div>';
+    h+='<div class="rtip"><b>يومك مكتمل 🌿</b><br>نوم هادي�� وبكرة يوم جديد.</div>';
   }
   if(neg.length)h+='<div class="dsec"><b>عادات زلّيت فيها</b><div class="rnone">'+neg.join(' · ')+' — مفيش لوم، بكرة صفحة جديدة.</div></div>';
   h+='<button class="allt" data-repclose="1">تمام، قفل التقرير</button>';
@@ -1742,4 +1742,4 @@ function focusHabit(){
   return '<div class="focus"><div class="ft">عادة النهاردة — واحدة بس</div><div class="fn">'+g[1]+'</div>'
    +'<div class="bb"><button class="bg'+(v===1?' on':'')+'" data-av="'+g[0]+'">ما عملتهاش، الحمد لله</button><button class="br'+(v===-1?' on':'')+'" data-sl="'+g[0]+'">عملتها، للأسف</button></div>'
    +'<button class="hb" style="background:#F1EFF8;color:#3A3552;width:100%;margin-top:6px" data-hab="'+g[0]+'">تفاصيل</button></div>';
-    }
+}
