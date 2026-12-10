@@ -46,5 +46,30 @@ html,body{margin:0;height:100%;background:#F3F0FA;color:#2B2A3A;font:17px system
   setTimeout(function(){var t=document.getElementById('t');if(t&&t.textContent==='بفتح…')t.textContent='بجهّز التطبيق…'},1200);
 })();
 </script>
+<script>
+/* تحديث ذاتي: أي نسخة جديدة توصل لوحدها، من غير أي خطوة من المستخدم */
+(function(){
+  if(!('serviceWorker' in navigator))return;
+  var OWN=['/rayeq/sw.js','/rayeq/beta/sw.js'];
+  function go(k){
+    var t=+(sessionStorage.getItem(k)||0);
+    if(Date.now()-t>15000){sessionStorage.setItem(k,''+Date.now());location.reload()}
+  }
+  function heal(){
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      var gone=[];
+      rs.forEach(function(r){
+        var w=r.waiting||r.active||r.installing;
+        var u=w&&w.scriptURL?w.scriptURL.replace(location.origin,''):'';
+        if(u&&OWN.indexOf(u)<0){gone.push(r.unregister())}
+        else{try{r.update()}catch(e){}}
+      });
+      if(gone.length){Promise.all(gone).then(function(){go('ryq_heal_ts')})}
+    }).catch(function(){});
+  }
+  heal();
+  try{navigator.serviceWorker.addEventListener('controllerchange',function(){go('ryq_cc_ts')})}catch(e){}
+})();
+</script>
 </body>
 </html>
