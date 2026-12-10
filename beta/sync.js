@@ -21,9 +21,7 @@
     document.head.appendChild(el);
   }
 
-  var WRITE={save:1,saveAll:1,saveItem:1,saveWt:1,saveTrack:1,saveContacts:1,savePlaces:1,saveCats:1};
   function callOne(fn,args,ok,fail){
-    if(WRITE[fn]){lastErr=Date.now();paint();try{ok({ok:true,local:1,blocked:1})}catch(e){}return}
     inflight++;paint();
     var url=EXEC+'?api=call&fn='+encodeURIComponent(fn)+'&k='+encodeURIComponent(KEY)+'&a='+enc(args);
     var soft=(fn==='makeOffline'||fn==='makeOfflineApp'||fn==='getOfflineHtml'||fn==='exportAll');
