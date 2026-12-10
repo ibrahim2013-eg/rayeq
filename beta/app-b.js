@@ -848,7 +848,7 @@ function loadMod(name,cb){
     else cb(false);
   }).withFailureHandler(function(){cb(false)}).getModule(name);
 }
-locRestore();render();locApplyScroll();setTimeout(locApplyScroll,400);setTimeout(function(){locApplyScroll();LOCSC=0},1500);
+locRestore();render();try{window.__firstRender=Math.round(performance.now());window.__bootSW=!!(navigator.serviceWorker&&navigator.serviceWorker.controller)}catch(_e){}locApplyScroll();setTimeout(locApplyScroll,400);setTimeout(function(){locApplyScroll();LOCSC=0},1500);
 try{mergeStart()}catch(e){}
 if(hasGS()){google.script.run.withSuccessHandler(function(r){if(r&&r.ok){merge(r.items||[]);if(r.logs&&r.logs.length)tmerge(r.logs);if(r.wt){WT=(r.wt||[]).filter(function(x){return !x.del});wtPersist()}setDot(true);render();if(Object.keys(S.pend).length)sync();if(Object.keys(Tpend).length)tsync()}}).withFailureHandler(function(){setDot(false)}).getBoot()}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&hasGS())google.script.run.withSuccessHandler(function(r){if(r&&r.ok){tmerge(r.logs||[]);render()}}).getTrack()});
