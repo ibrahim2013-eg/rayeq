@@ -47,10 +47,10 @@
 <script>
 (function(){
   var f=document.getElementById('app'),s=document.getElementById('splash'),alt=document.getElementById('alt'),done=false;
-  function show(){if(done)return;done=true;f.classList.add('on');s.classList.add('hide');setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},400);}
+  function show(){if(done)return;done=true;f.classList.add('on');s.classList.add('hide');alt.style.display='none';setTimeout(function(){if(s&&s.parentNode)s.parentNode.removeChild(s)},400);}
   f.addEventListener('load',show);
   setTimeout(show,4500);
-  setTimeout(function(){alt.style.display='block';},12000);
+  setTimeout(function(){if(!done){alt.style.display='block';}},15000);
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 })();
 </script>
