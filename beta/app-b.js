@@ -1087,8 +1087,8 @@ document.addEventListener('click',function(e){
   }
 },false);
 function qWire(){
-  var f=$('qf');if(f)f.onclick=function(){$('qov').style.display='flex'};
-  var c=$('qclose');if(c)c.onclick=function(){$('qov').style.display='none'};
+  var f=$('qf');if(f)f.onclick=function(){$('qov').style.display='flex';f.style.display='none'};
+  var c=$('qclose');if(c)c.onclick=function(){$('qov').style.display='none';var g=$('qf');if(g)g.style.display=''};
   var ok=$('qok');if(ok)ok.onclick=function(){$('qov').style.display='none';qAdd('w')};
   var lx=$('ql-x');if(lx)lx.onclick=function(){$('qlov').style.display='none'};
   var w=$('ql-won');if(w)w.onclick=function(){$('qlov').style.display='none';qAdd('w')};
@@ -1096,3 +1096,4 @@ function qWire(){
 }
 try{qWire()}catch(e){}
 document.addEventListener('DOMContentLoaded',function(){try{qWire()}catch(e){}});
+
