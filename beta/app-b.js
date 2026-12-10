@@ -182,7 +182,7 @@ function wDoneToday(job){var n=wToday(),r=wRec(n.slice(0,7))[job],x=null,i;for(i
 function wAttCard(){
   var h='<div class="wcard" style="background:#EAF4FF">'
    +'<div style="font-weight:800;font-size:16px;margin-bottom:2px">⏱️ الحضور والانصراف</div>';
-  [['ph','🏪 صيدلية د. تامر'],['cc','🎧 الكول سنتر']].forEach(function(j){
+  [['ph','🏪 الصيدلية'],['cc','🎧 الشغل التاني']].forEach(function(j){
     var o=wOpenShift(j[0]);
     h+='<div class="wkln"><div data-wk="goa:'+j[0]+'" style="flex:1;cursor:pointer"><b>'+j[1]+' ‹</b><small>'+(o?'داخل من '+t12(o[1].i)+' · '+dLabel(o[1].d):wDoneToday(j[0]))+'</small></div>'
       +(o?'<button style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+j[0]+'">🏁 خرجت</button>'
@@ -196,7 +196,7 @@ function wAttCard(){
 function lgSumM(ym,cats){var t=0;lgGet().forEach(function(x){if((x.r||0)&&x.d&&String(x.d).slice(0,7)===ym&&cats.indexOf(x.c)>=0)t+=x.r});return r2(t)}
 function vPay(){
   var ym=wMon(),h=wBack('','الشغل')+'<div class="h2" style="margin:0 0 6px">💵 المرتب</div>'+wMBar();
-  [['ph','🏪 صيدلية د. تامر',['ph']],['cc','🎧 الكول سنتر',['cc','kpi']]].forEach(function(j){
+  [['ph','🏪 الصيدلية',['ph']],['cc','🎧 الشغل التاني',['cc','kpi']]].forEach(function(j){
     var job=j[0],J=wJob(job,ym),n=J.sh.length,got=lgSumM(ym,j[2]),pay=(job==='cc'?wRec(ym).cc.pay:null);
     h+='<div class="wcard"><div style="font-weight:800;font-size:16px">'+j[1]+' — '+wMName(ym)+'</div>';
     if(!n){
@@ -222,12 +222,12 @@ function vPay(){
   for(var i=0;i<6;i++){var mm=wMShift(ym,-i),a=wJob('ph',mm),b=wJob('cc',mm),gp=lgSumM(mm,['ph']),gc=lgSumM(mm,['cc','kpi']);
     h+='<div class="mhist"><b>'+wMName(mm)+'</b>'
      +'<div>🏪 صيدلية: '+(a.sh.length?'محسوب '+wF(a.total)+' ج':'مفيش حضور')+' · استلمت '+(gp?wF(gp)+' ج':'—')+'</div>'
-     +'<div>🎧 كول سنتر: '+(b.sh.length?'محسوب '+wF(b.total)+' ج':'مفيش حضور')+' · استلمت '+(gc?wF(gc)+' ج':'—')+'</div></div>';}
-  h+='<div class="wfm">المحسوب = ساعات × سعر الساعة + بدل المواصلات − الخصومات (تأمين الكول سنتر ومشتريات الصيدلية). «استلمت» من دفتر النقدية بتاريخ القبض، مش بالضرورة مرتب نفس الشهر.</div>';
+     +'<div>🎧 الشغل التاني: '+(b.sh.length?'محسوب '+wF(b.total)+' ج':'مفيش حضور')+' · استلمت '+(gc?wF(gc)+' ج':'—')+'</div></div>';}
+  h+='<div class="wfm">المحسوب = ساعات × سعر الساعة + بدل المواصلات − الخصومات (تأمين الشغل التاني ومشتريات الصيدلية). «استلمت» من دفتر النقدية بتاريخ القبض، مش بالضرورة مرتب نفس الشهر.</div>';
   return h}
 function vAtt(){
   var ym=wMon(),h=wBack('','الشغل')+'<div class="h2" style="margin:0 0 6px">⏱️ الحضور والانصراف</div>'+wMBar();
-  [['ph','🏪 صيدلية د. تامر مصطفى'],['cc','🎧 الكول سنتر']].forEach(function(j){
+  [['ph','🏪 الصيدلية'],['cc','🎧 الشغل التاني']].forEach(function(j){
     var job=j[0],J=wJob(job,ym),o=wOpenShift(job),sh=J.sh.slice().sort(function(a,b){return (wTs(b.d,b.i)||0)-(wTs(a.d,a.i)||0)});
     h+='<div class="wcard"><div style="font-weight:800;font-size:16px">'+j[1]+'</div>';
     if(o)h+='<div class="wkop">داخل من '+t12(o[1].i)+' ('+dLabel(o[1].d)+')</div><button class="prim" style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+job+'">🏁 خرجت دلوقتي</button>';
@@ -245,7 +245,7 @@ function vWork(){
   if(!wsub){
     h+=wMBar();
     h+=wAttCard();
-    h+='<div class="wtot"><div>إجمالي دخل '+wMName(ym)+'</div><b>'+wF(I.total)+' ج'+(I.part?' <small>(جزئي)</small>':'')+'</b>'+wFaint((I.part?'جزئي: فيه مبلغ غير محدد مش محسوب. ':'')+'كول سنتر '+wF(I.cc)+' + صيدلية '+wF(I.ph)+' + حكومة '+wF(I.gov)+' + استثمار '+wF(I.inv))+'</div>';
+    h+='<div class="wtot"><div>إجمالي دخل '+wMName(ym)+'</div><b>'+wF(I.total)+' ج'+(I.part?' <small>(جزئي)</small>':'')+'</b>'+wFaint((I.part?'جزئي: فيه مبلغ غير محدد مش محسوب. ':'')+'الشغل التاني '+wF(I.cc)+' + صيدلية '+wF(I.ph)+' + حكومة '+wF(I.gov)+' + استثمار '+wF(I.inv))+'</div>';
     h+='<div class="hbg"><button class="hbig" style="background:#D8F1DF;color:#1F5E3C" data-wk="go:inc"><span>💰</span>الدخل<small>الشهر ده: '+wF(I.total)+' ج</small></button>'
      +'<button class="hbig" style="background:#FFE8D6;color:#8A3B12" data-wk="go:exp"><span>🧾</span>المصروفات<small>الشهر ده: '+wF(wExpTotal(ym))+' ج</small></button></div>';
     h+='<button class="hbig" style="background:#DDF0D2;color:#1F5E3C;width:100%;margin-top:10px" data-wk="go:lg"><span>📒</span>دفتر النقدية<small>الرصيد: '+wF(lgRun().bal)+' ج</small></button>';
@@ -264,8 +264,8 @@ function vWork(){
   return ''}
 function vInc(ym,I){
   var h=wBack('','الشغل')+wMBar()+'<div class="h2" style="margin:0 0 6px">💰 الدخل</div><div class="hbg">';
-  h+='<button class="hbig" style="background:#E6DDF8;color:#4B3F9E" data-wk="go:cc"><span>🎧</span>الكول سنتر<small>'+wF(I.cc)+' ج</small></button>';
-  h+='<button class="hbig" style="background:#D4EAF9;color:#1E4E8C" data-wk="go:ph"><span>🏪</span>صيدلية د. تامر مصطفى<small>'+wF(I.ph)+' ج'+(wJob('ph',ym).tu&&wJob('ph',ym).sh.length?' · جزئي':'')+'</small></button>';
+  h+='<button class="hbig" style="background:#E6DDF8;color:#4B3F9E" data-wk="go:cc"><span>🎧</span>الشغل التاني<small>'+wF(I.cc)+' ج</small></button>';
+  h+='<button class="hbig" style="background:#D4EAF9;color:#1E4E8C" data-wk="go:ph"><span>🏪</span>الصيدلية<small>'+wF(I.ph)+' ج'+(wJob('ph',ym).tu&&wJob('ph',ym).sh.length?' · جزئي':'')+'</small></button>';
   h+='<button class="hbig" style="background:#FFF1BF;color:#7C4A0E" data-wk="go:gov"><span>🏛️</span>شغل الحكومة<small>'+(I.gov?wF(I.gov)+' ج':'لسه ما اتسجلش')+'</small></button>';
   h+='<button class="hbig" style="background:#DDF0D2;color:#1F5E3C" data-wk="go:inv"><span>📈</span>الاستثمار<small>'+(I.inv?wF(I.inv)+' ج':(wRec(ym).inv.paid?'✓ اتدفع (المبلغ مش مسجل)':'ما اتعلّمش الشهر ده'))+'</small></button></div>';
   h+='<div class="wtot"><div>إجمالي دخل '+wMName(ym)+'</div><b>'+wF(I.total)+' ج'+(I.part?' <small>(جزئي)</small>':'')+'</b>'+wFaint(wF(I.cc)+' + '+wF(I.ph)+' + '+wF(I.gov)+' + '+wF(I.inv)+(I.part?' · جزئي: فيه مبلغ غير محدد (بدل مواصلات الصيدلية أو مبلغ الاستثمار) مش محسوب':''))+'</div>';
@@ -276,7 +276,7 @@ function wRemDays(ym,days){
   for(var d=start;d<=last;d++){if(days.indexOf(new Date(y,m,d).getDay())>=0)c++}return c}
 var DNM=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
 function vJob(job,ym){
-  var st=wSet(),J=wJob(job,ym),nm=job==='cc'?'🎧 الكول سنتر':'🏪 صيدلية د. تامر مصطفى',h=(wFromA?wBack('','الحضور والانصراف'):wBack('inc','الدخل'))+wMBar()+'<div class="h2" style="margin:0 0 6px">'+nm+'</div>';
+  var st=wSet(),J=wJob(job,ym),nm=job==='cc'?'🎧 الشغل التاني':'🏪 الصيدلية',h=(wFromA?wBack('','الحضور والانصراف'):wBack('inc','الدخل'))+wMBar()+'<div class="h2" style="margin:0 0 6px">'+nm+'</div>';
   var open=null,k;
   [ym,wMShift(ym,-1)].forEach(function(mm){wRec(mm)[job].sh.forEach(function(x){if(!x.o)open=[mm,x]})});
   if(open)h+='<div class="wcard" style="background:#FFF1BF">داخل من '+t12(open[1].i)+' ('+dLabel(open[1].d)+')<button class="prim" style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+job+'">🏁 خرجت دلوقتي</button></div>';
@@ -331,9 +331,9 @@ function wChart(vals,labels,color){var mx=0,i,tot=0,n=0,bi=0;vals.forEach(functi
   if(mx)h+=wFaint('أعلى شهر: '+wF(mx)+' ج ('+labels[bi]+') · المتوسط على الشهور اللي فيها صرف: '+wF(r2(tot/n))+' ج');
   else h+=wFaint('مفيش صرف متسجل في آخر ١٢ شهر');return h}
 
-var LGS=[["2025-07-21","مرتب شغل الحكومة",7120.0,0.0,"gov"],["2025-08-03","مرتب شغل د. تامر",2435.0,0.0,"ph"],["2025-08-20","مرتب شغل نهى kpis",1100.0,0.0,"kpi"],["2025-08-24","مرتب شغل الحكومة",7118.65,0.0,"gov"],["2025-09-01","مرتب شغل نهى",8960.0,0.0,"cc"],["2025-09-03","مرتب شغل د. تامر",2506.0,0.0,"ph"],["2025-09-20","مرتب شغل نهى kpis",1138.0,0.0,"kpi"],["2025-09-24","مرتب شغل الحكومة",7132.0,0.0,"gov"],["2025-09-26","مرتب شغل د. تامر",2038.5,0.0,"ph"],["2025-09-28","عائد ال ٤٠ من عوف شهر ٨ باقي شهر ٧",1000.0,0.0,"inv"],["2025-10-01","مرتب شغل نهى",8392.0,0.0,"cc"],["2025-10-23","مرتب شغل الحكومة",6553.0,0.0,"gov"],["2025-10-23","مرتب شغل نهى kpis",1070.0,0.0,"kpi"],["2025-10-30","مرتب شغل نهى",8124.5,0.0,"cc"],["2025-10-31","مرتب شغل د. تامر",3630.0,0.0,"ph"],["2025-11-04","عائد ال ٤٠ من عوف شهر ٩",800.0,0.0,"inv"],["2025-11-24","مرتب شغل الحكومة",6535.0,0.0,"gov"],["2025-12-01","مرتب شغل نهى",4628.0,0.0,"cc"],["2025-12-04","مرتب شغل د. تامر",3100.0,0.0,"ph"],["2025-12-24","مرتب شغل الحكومة",7117.0,0.0,"gov"],["2025-12-31","مرتب شغل نهى",5500.0,0.0,"cc"],["2026-01-03","عائد ال ٤٠ من عوف شهر ١٢/٢٠٢٥ وشهر ١/٢٠٢٦",1400.0,0.0,"inv"],["2026-01-22","مرتب شغل الحكومة",6515.0,0.0,"gov"],["2026-02-16","مرتب شغل الحكومة",7114.0,0.0,"gov"],["2026-02-17","مرتب شغل نهى kpis",985.0,0.0,"kpi"],["2026-03-01","مرتب شغل نهى",10120.0,0.0,"cc"],["2026-03-05","مرتب شغل د. تامر",2995.0,0.0,"ph"],["2026-03-16","مرتب شغل الحكومة",6525.0,0.0,"gov"],["2026-04-01","مرتب شغل نهى",10010.0,0.0,"cc"],["2026-04-02","مرتب شغل د. تامر",2542.0,0.0,"ph"],["2026-04-17","مرتب شغل نهى kpis",1230.0,0.0,"kpi"],["2026-04-19","مرتب شغل الحكومة",6810.0,0.0,"gov"],["2026-05-01","مرتب شغل د. تامر",3330.0,0.0,"ph"],["2026-05-01","مرتب شغل نهى",9110.0,0.0,"cc"],["2026-05-18","مرتب شغل نهى kpis",1275.0,0.0,"kpi"],["2026-05-19","مرتب شغل الحكومة",7114.0,0.0,"gov"],["2026-05-19","قسط الموبايل على غاده 25410 بتاريخ ٤ مايو ٢٠٢٦",3000.0,0.0,"mob"],["2026-05-20","حولت لغادة تمن أكلي و١٠٠٠ ليها احتياطي",0.0,2000.0,"gh"],["2026-06-01","مرتب شغل د. تامر",3674.0,0.0,"ph"],["2026-06-04","مرتب شغل نهى",1961.0,0.0,"cc"],["2026-06-17","قسط الموبايل على غاده 25410 بتاريخ ٤ مايو ٢٠٢٦",4000.0,0.0,"mob"],["2026-06-17","مرتب شغل الحكومة",7106.0,0.0,"gov"],["2026-06-18","حولت لغادة ٢٠٠٠ جنيه تاني عشان تحوش للاب",0.0,2000.0,"gh"],["2026-06-18","مرتب شغل نهى kpis",1225.0,0.0,"kpi"],["2026-07-03","مرتب شغل د. تامر",2986.0,0.0,"ph"],["2026-07-19","مرتب شغل نهى kpis منهم ١٣٥ push list وال kpis 590",725.0,0.0,"kpi"],["2026-07-20","مرتب شغل الحكومة",7832.0,0.0,"gov"],["2026-08-23","مرتب شغل الحكومة",7832.0,0.0,"gov"],["2026-09-01","مرتب شغل نهى",3615.0,0.0,"cc"],["2026-10-02","مرتب شغل د. تامر",2005.0,0.0,"ph"],["2026-10-19","مرتب شغل نهى kpis",1505.0,0.0,"kpi"],["2026-10-22","مرتب شغل الحكومة",6500.0,0.0,"gov"],["2026-11-01","مرتب شغل نهى",1058.0,0.0,"cc"],["2026-11-24","مرتب شغل الحكومة",7205.0,0.0,"gov"],["2026-12-01","مرتب شغل نهى",1150.0,0.0,"cc"]];
-var LGL={gov:['🏛️','شغل الحكومة'],cc:['🎧','كول سنتر (نهى)'],kpi:['🎯','كول سنتر KPIs'],ph:['🏪','صيدلية د. تامر'],inv:['📈','عائد الاستثمار (ال٤٠ من عوف)'],mob:['📱','قسط الموبايل (غادة)'],gh:['💸','تحويل لغادة'],oth:['🧾','غير ذلك']},LGV='all';
-function lgCat(n){var l=String(n).toLowerCase();if(n.indexOf('الحكومة')>-1)return 'gov';if(l.indexOf('kpis')>-1&&n.indexOf('نهى')>-1)return 'kpi';if(n.indexOf('نهى')>-1)return 'cc';if(n.indexOf('تامر')>-1)return 'ph';if(n.indexOf('عائد')>-1)return 'inv';if(n.indexOf('قسط الموبايل')>-1)return 'mob';if(n.indexOf('حولت لغادة')>-1)return 'gh';return 'oth'}
+var LGS=[["2025-07-21","مرتب شغل الحكومة",7120.0,0.0,"gov"],["2025-08-03","مرتب الشغل",2435.0,0.0,"ph"],["2025-08-20","مرتب شغل الشغل kpis",1100.0,0.0,"kpi"],["2025-08-24","مرتب شغل الحكومة",7118.65,0.0,"gov"],["2025-09-01","مرتب شغل الشغل",8960.0,0.0,"cc"],["2025-09-03","مرتب الشغل",2506.0,0.0,"ph"],["2025-09-20","مرتب شغل الشغل kpis",1138.0,0.0,"kpi"],["2025-09-24","مرتب شغل الحكومة",7132.0,0.0,"gov"],["2025-09-26","مرتب الشغل",2038.5,0.0,"ph"],["2025-09-28","عائد ال ٤٠ من عوف شهر ٨ باقي شهر ٧",1000.0,0.0,"inv"],["2025-10-01","مرتب شغل الشغل",8392.0,0.0,"cc"],["2025-10-23","مرتب شغل الحكومة",6553.0,0.0,"gov"],["2025-10-23","مرتب شغل الشغل kpis",1070.0,0.0,"kpi"],["2025-10-30","مرتب شغل الشغل",8124.5,0.0,"cc"],["2025-10-31","مرتب الشغل",3630.0,0.0,"ph"],["2025-11-04","عائد ال ٤٠ من عوف شهر ٩",800.0,0.0,"inv"],["2025-11-24","مرتب شغل الحكومة",6535.0,0.0,"gov"],["2025-12-01","مرتب شغل الشغل",4628.0,0.0,"cc"],["2025-12-04","مرتب الشغل",3100.0,0.0,"ph"],["2025-12-24","مرتب شغل الحكومة",7117.0,0.0,"gov"],["2025-12-31","مرتب شغل الشغل",5500.0,0.0,"cc"],["2026-01-03","عائد ال ٤٠ من عوف شهر ١٢/٢٠٢٥ وشهر ١/٢٠٢٦",1400.0,0.0,"inv"],["2026-01-22","مرتب شغل الحكومة",6515.0,0.0,"gov"],["2026-02-16","مرتب شغل الحكومة",7114.0,0.0,"gov"],["2026-02-17","مرتب شغل الشغل kpis",985.0,0.0,"kpi"],["2026-03-01","مرتب شغل الشغل",10120.0,0.0,"cc"],["2026-03-05","مرتب الشغل",2995.0,0.0,"ph"],["2026-03-16","مرتب شغل الحكومة",6525.0,0.0,"gov"],["2026-04-01","مرتب شغل الشغل",10010.0,0.0,"cc"],["2026-04-02","مرتب الشغل",2542.0,0.0,"ph"],["2026-04-17","مرتب شغل الشغل kpis",1230.0,0.0,"kpi"],["2026-04-19","مرتب شغل الحكومة",6810.0,0.0,"gov"],["2026-05-01","مرتب الشغل",3330.0,0.0,"ph"],["2026-05-01","مرتب شغل الشغل",9110.0,0.0,"cc"],["2026-05-18","مرتب شغل الشغل kpis",1275.0,0.0,"kpi"],["2026-05-19","مرتب شغل الحكومة",7114.0,0.0,"gov"],["2026-05-19","قسط الموبايل على غاده 25410 بتاريخ ٤ مايو ٢٠٢٦",3000.0,0.0,"mob"],["2026-05-20","حولت لغادة تمن أكلي و١٠٠٠ ليها احتياطي",0.0,2000.0,"gh"],["2026-06-01","مرتب الشغل",3674.0,0.0,"ph"],["2026-06-04","مرتب شغل الشغل",1961.0,0.0,"cc"],["2026-06-17","قسط الموبايل على غاده 25410 بتاريخ ٤ مايو ٢٠٢٦",4000.0,0.0,"mob"],["2026-06-17","مرتب شغل الحكومة",7106.0,0.0,"gov"],["2026-06-18","حولت لغادة ٢٠٠٠ جنيه تاني عشان تحوش للاب",0.0,2000.0,"gh"],["2026-06-18","مرتب شغل الشغل kpis",1225.0,0.0,"kpi"],["2026-07-03","مرتب الشغل",2986.0,0.0,"ph"],["2026-07-19","مرتب شغل الشغل kpis منهم ١٣٥ push list وال kpis 590",725.0,0.0,"kpi"],["2026-07-20","مرتب شغل الحكومة",7832.0,0.0,"gov"],["2026-08-23","مرتب شغل الحكومة",7832.0,0.0,"gov"],["2026-09-01","مرتب شغل الشغل",3615.0,0.0,"cc"],["2026-10-02","مرتب الشغل",2005.0,0.0,"ph"],["2026-10-19","مرتب شغل الشغل kpis",1505.0,0.0,"kpi"],["2026-10-22","مرتب شغل الحكومة",6500.0,0.0,"gov"],["2026-11-01","مرتب شغل الشغل",1058.0,0.0,"cc"],["2026-11-24","مرتب شغل الحكومة",7205.0,0.0,"gov"],["2026-12-01","مرتب شغل الشغل",1150.0,0.0,"cc"]];
+var LGL={gov:['🏛️','شغل الحكومة'],cc:['🎧','الشغل التاني (الشغل)'],kpi:['🎯','الشغل التاني KPIs'],ph:['🏪','الصيدلية'],inv:['📈','عائد الاستثمار (ال٤٠ من عوف)'],mob:['📱','قسط الموبايل (غادة)'],gh:['💸','تحويل لغادة'],oth:['🧾','غير ذلك']},LGV='all';
+function lgCat(n){var l=String(n).toLowerCase();if(n.indexOf('الحكومة')>-1)return 'gov';if(l.indexOf('kpis')>-1&&n.indexOf('شغل')>-1)return 'kpi';if(n.indexOf('شغل')>-1)return 'cc';if(n.indexOf('صيدلية')>-1)return 'ph';if(n.indexOf('عائد')>-1)return 'inv';if(n.indexOf('قسط الموبايل')>-1)return 'mob';if(n.indexOf('حولت لغادة')>-1)return 'gh';return 'oth'}
 function lgGet(){var o=wGet('cfg|lg',null);if(o&&o.l)return o.l;return LGS.map(function(x,i){return {id:'lg'+i,d:x[0],n:x[1],r:x[2],p:x[3],c:x[4]}})}
 function lgPut(l){wPut('cfg|lg',{l:l})}
 function lgRun(){var l=lgGet().map(function(x,i){x.__i=i;return x}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.__i-b.__i}),bal=0,R=0,P=0;
@@ -353,7 +353,7 @@ function vLg(){
     h+=wFaint('المجموع: مستلم '+wF(g.R)+' − مدفوع '+wF(g.P)+' = '+wF(g.bal))}
   return h+wFaint('الملاحظات زي ما اتكتبت في الدفتر الأصلي (٢١ يوليو ٢٠٢٥ لـ ١ ديسمبر ٢٠٢٦).')}
 function lgForm(x){var isN=!x;x=x||{d:wToday(),n:'',r:'',p:'',c:''};
-  wkOpen(isN?'➕ حركة جديدة':'✏️ تعديل الحركة',[{l:'التاريخ',t:'date',v:x.d},{l:'الملحوظة',v:x.n},{l:'مستلم',t:'number',v:x.r||''},{l:'مدفوع',t:'number',v:x.p||''},{l:'المصدر (اختياري: حكومة، نهى، KPIs، تامر، عائد، موبايل، غادة)',v:x.c&&LGL[x.c]&&!isN?LGL[x.c][1]:''}],function(v){
+  wkOpen(isN?'➕ حركة جديدة':'✏️ تعديل الحركة',[{l:'التاريخ',t:'date',v:x.d},{l:'الملحوظة',v:x.n},{l:'مستلم',t:'number',v:x.r||''},{l:'مدفوع',t:'number',v:x.p||''},{l:'المصدر (اختياري: حكومة، شغل، KPIs، صيدلية، عائد، موبايل، غادة)',v:x.c&&LGL[x.c]&&!isN?LGL[x.c][1]:''}],function(v){
     var n=v[1].trim(),r=String(v[2]).trim()===''?0:wNum(v[2]),p=String(v[3]).trim()===''?0:wNum(v[3]);if(!v[0]||!n){toast('اكتب التاريخ والملحوظة');return false}if(!(r>0||p>0)||(r>0&&p>0)){toast('اكتب مستلم أو مدفوع (واحد بس)');return false}
     var src=v[4].trim(),c=lgCat(n+' '+src);if(src){var kk;for(kk in LGL){if(LGL[kk][1]===src)c=kk}}
     var l=lgGet();if(isN)l.push({id:'lg'+Date.now().toString(36),d:v[0],n:n,r:r,p:p,c:c});else l.forEach(function(q){if(q.id===x.id){q.d=v[0];q.n=n;q.r=r;q.p=p;q.c=c}});lgPut(l)},
@@ -494,7 +494,7 @@ function wkAct(a){
   if(k==='svm'){var rs=wRec(ym);wkOpen('🐖 اللي حوّشته فعلًا — '+wMName(ym),[{l:'المبلغ (سيبه فاضي لو لسه)',t:'number',v:rs.sv!=null?rs.sv:''}],function(v){var rr=wRec(ym);rr.sv=String(v[0]).trim()===''?null:wNum(v[0]);wRecPut(ym,rr)},null,'مبلغ بتكتبه انت.');return}
   if(k==='ded'){var rd0=wRec(ym).ph;wkOpen('🛍️ مشتريات الصيدلية — '+wMName(ym),[{l:'المبلغ المتخصم (سيبه فاضي لو لسه مش محدد)',t:'number',v:rd0.ded!=null?rd0.ded:''}],function(v){var rr=wRec(ym);rr.ph.ded=String(v[0]).trim()===''?null:wNum(v[0]);wRecPut(ym,rr)},null,'مبلغ بتكتبه انت، بيتخصم من إجمالي الشهر ده بس.');return}
   if(k==='pay'){var pr=wRec(ym).cc.pay||{};wkOpen('💵 المرتب اللي نزل — '+wMName(ym),[{l:'المبلغ اللي وصلك (سيبه فاضي لو لسه)',t:'number',v:pr.a!=null?pr.a:''},{l:'تاريخ النزول',t:'date',v:pr.d||''}],function(v){var rr=wRec(ym);rr.cc.pay={a:String(v[0]).trim()===''?null:wNum(v[0]),d:v[1]||''};wRecPut(ym,rr)},null,'مبلغ فعلي بتكتبه انت.');return}
-  if(k==='ins'){st=wSet();wkOpen('🛡️ التأمين الشهري (ثابت)',[{l:'المبلغ (سيبه فاضي لو مش محدد)',t:'number',v:st.cc.ins!=null?st.cc.ins:''}],function(v){var s0=wSet();s0.cc.ins=String(v[0]).trim()===''?null:wNum(v[0]);wSetPut(s0)},null,'بيتخصم كل شهر من إجمالي الكول سنتر، من الشهر ده ولقدام والشهور اللي فاتت كمان.');return}
+  if(k==='ins'){st=wSet();wkOpen('🛡️ التأمين الشهري (ثابت)',[{l:'المبلغ (سيبه فاضي لو مش محدد)',t:'number',v:st.cc.ins!=null?st.cc.ins:''}],function(v){var s0=wSet();s0.cc.ins=String(v[0]).trim()===''?null:wNum(v[0]);wSetPut(s0)},null,'بيتخصم كل شهر من إجمالي الشغل التاني، من الشهر ده ولقدام والشهور اللي فاتت كمان.');return}
   if(k==='xk'){var arrk=wExp(ym);arrk.forEach(function(e){if(e.id===p[1])e.k=e.k?0:1});wExpPut(ym,arrk);return}
   if(k==='ex'){wkOpen('KPIs',[{l:'المبلغ',t:'number',v:wJob('cc',ym).x||''}],function(v){var rr=wRec(ym);rr.cc.x=wNum(v[0]);wRecPut(ym,rr)});return}
   if(k==='days'){wDaysForm(p[1]);return}
