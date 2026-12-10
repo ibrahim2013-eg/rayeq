@@ -573,6 +573,8 @@ window.TABLAB={goals:'أهدافي'};
     var link=card.querySelector('.hmu');if(link&&link.parentNode)link.parentNode.removeChild(link);
     var row=dl.parentNode;if(row&&row.parentNode)row.parentNode.removeChild(row);
     var drv=card.querySelector('[data-offmain]');if(drv&&drv.parentNode)drv.parentNode.removeChild(drv);
+    var cp=document.getElementById('hm-cp');if(cp&&cp.parentNode)cp.parentNode.removeChild(cp);
+    var cpRow=card.querySelector('.hmr');if(cpRow&&!cpRow.querySelector('button'))cpRow.parentNode.removeChild(cpRow);
     var m=document.createElement('div');m.style.cssText='color:#6B6880;font-size:14px;line-height:1.9;padding-top:4px';
     m.textContent='التطبيق بيشتغل أوفلاين لوحده، مفيش حاجة تحمّلها.';card.appendChild(m);
   }
