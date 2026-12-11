@@ -6,7 +6,7 @@
   if(window.__RYQ_BUY)return;window.__RYQ_BUY=1;
   var DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var JOB={ph:{nm:'صيدلية دكتور تامر مصطفى',bynm:'صيدلية دكتور تامر مصطفى',ic:'🛍️',bg:'#FFF0C4',fg:'#8A3B12',head:'🏪 صيدلية دكتور تامر مصطفى'},
-           cc:{nm:'شغل',bynm:'الشغل',ic:'🧾',bg:'#E6F0FF',fg:'#1E4E8C',head:'🎧 شغل'}};
+           cc:{nm:'شغل الكول سنتر',bynm:'شغل الكول سنتر',ic:'🧾',bg:'#E6F0FF',fg:'#1E4E8C',head:'🎧 شغل الكول سنتر'}};
 
   function bmap(ym,job){var r=wRec(ym),o=r[job]||{};return o.buy||{}}
   function bsum(ym,job){
@@ -101,7 +101,10 @@
   /* تسميات الشغل: «الشغل التاني» بقت «شغل»، و«الصيدلية» بقت «صيدلية دكتور تامر مصطفى» */
   function fixTxt(h){
     if(typeof h!=='string'||!h)return h;
-    return h.replace(/الشغل التاني/g,'شغل')
+    return h.replace(/الشغل التاني/g,'شغل الكول سنتر')
+            .replace(/<span>🎧<\/span>شغل(?! الكول سنتر)/g,'<span>🎧</span>شغل الكول سنتر')
+            .replace(/🎧 شغل(?! الكول سنتر)/g,'🎧 شغل الكول سنتر')
+            .replace(/([\s+])شغل (?=[\u0660-\u06690-9])/g,'$1شغل الكول سنتر ')
             .replace(/صيدلية د\. تامر/g,'صيدلية دكتور تامر مصطفى')
             .replace(/الصيدلية/g,'صيدلية دكتور تامر مصطفى');
   }
@@ -110,7 +113,7 @@
   window.wAttCard=function(){
     var h='<div class="wcard" style="background:#EAF4FF">'
      +'<div style="font-weight:800;font-size:16px;margin-bottom:2px">\u23f1\ufe0f الحضور والانصراف</div>';
-    [['cc','\ud83c\udfa7 كول سنتر \u2014 صيدلية دكتورة نهى'],['ph','\ud83c\udfea صيدلية دكتور تامر مصطفى']].forEach(function(j){
+    [['cc','🎧 شغل الكول سنتر — صيدلية دكتورة نهى'],['ph','\ud83c\udfea صيدلية دكتور تامر مصطفى']].forEach(function(j){
       var o=wOpenShift(j[0]);
       h+='<div class="wkln"><div data-wk="go:'+j[0]+'" style="flex:1;cursor:pointer"><b>'+j[1]+' \u2039</b><small>'+(o?'داخل من '+t12(o[1].i)+' \u00b7 '+dLabel(o[1].d):wDoneToday(j[0]))+'</small></div>'
         +(o?'<button style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+j[0]+'">\ud83c\udfc1 خرجت</button>'
@@ -182,6 +185,8 @@
   };
 
   var _vAtt=window.vAtt;window.vAtt=function(){return fixTxt(_vAtt.apply(null,arguments))};
+  var _vInc=window.vInc;window.vInc=function(){return fixTxt(_vInc.apply(null,arguments))};
+  var _vBrief=window.vBrief;window.vBrief=function(){return fixTxt(_vBrief.apply(null,arguments))};
   var _vPay=window.vPay;window.vPay=function(){return fixTxt(_vPay.apply(null,arguments))};
 
   /* ---------- وقفة: خطوات بتتعلم واحدة واحدة + أكتر من مجموعة ---------- */
@@ -358,6 +363,50 @@
     wPut('cfg|lgmig',res);
     return res;
   }
+  /* عائد الـ٤٠ ألف (من دفتر النقدية) ظاهر جوه قسم الاستثمار بكل بياناته */
+  function invRows(){
+    var L=null;
+    try{var o=wGet('cfg|lg',null);if(o&&o.l)L=o.l}catch(e){}
+    if(!L){try{L=(typeof LGS!=='undefined')?LGS.map(function(x,i){return {id:'lg'+i,d:x[0],n:x[1],r:x[2],p:x[3],c:x[4]}}):[]}catch(e){L=[]}}
+    var out=[];
+    L.forEach(function(x){if(x.c==='inv'&&(x.r||0)>0)out.push({d:String(x.d||''),n:String(x.n||''),a:r2(x.r)})});
+    out.sort(function(a,b){return a.d<b.d?-1:1});
+    return out;
+  }
+  /* ترحيل عائد الـ٤٠ لشهوره في قسم الاستثمار — مرة واحدة، ومش بيلمس أي شهر متسجل */
+  (function invMig40(){
+    try{
+      if(wGet('cfg|invMig40',null))return;
+      var rows=invRows();if(!rows.length){wPut('cfg|invMig40',{at:Date.now(),n:0});return}
+      var bk={at:Date.now(),rows:[]};
+      rows.forEach(function(r){
+        var ym=r.d.slice(0,7);if(!ym)return;
+        var rec=wRec(ym);
+        bk.rows.push({ym:ym,inv:rec.inv||null});
+        if(!(rec.inv&&rec.inv.paid)){rec.inv={paid:1,a:r.a,d:r.d,n:r.n};wRecPut(ym,rec)}
+      });
+      try{localStorage.setItem('rayeq_inv_backup_v1',JSON.stringify(bk))}catch(e){}
+      wPut('cfg|invMig40',{at:Date.now(),n:rows.length});
+    }catch(e){}
+  })();
+  var _vInvP=window.vInvP;
+  window.vInvP=function(){
+    var h=_vInvP.apply(null,arguments),rows=invRows();
+    if(!rows.length)return h;
+    var tot=0;rows.forEach(function(r){tot+=r.a});tot=r2(tot);
+    var c='<div class="h2" style="margin:12px 0 4px">عائد الـ٤٠ ألف — من دفتر النقدية</div>';
+    c+='<div class="wcard">';
+    rows.forEach(function(r){
+      c+='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #F3F1F9">'
+        +'<div style="flex:1"><b style="font-size:14.5px">'+esc(r.n)+'</b>'
+        +'<div style="font-size:12.5px;color:#8C88A3;margin-top:3px">'+dLabel(r.d)+' · '+wMName(r.d.slice(0,7))+'</div></div>'
+        +'<b style="white-space:nowrap">'+wF(r.a)+' ج</b></div>';
+    });
+    c+='<div style="display:flex;justify-content:space-between;padding:10px 0 2px"><b>إجمالي العائد المسجل</b><b>'+wF(tot)+' ج</b></div>';
+    c+=wFaint('التاريخ هو يوم القبض زي ما هو في دفتر النقدية، والمبلغ هو اللي اتقبض. الأصل ٤٠٬٠٠٠ ج فوق.');
+    c+='</div>';
+    return h+c;
+  };
   window.__lgMig=migLg;
   try{if(window.render&&document.getElementById('main'))render()}catch(e){}
 })();
