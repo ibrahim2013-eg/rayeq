@@ -40,7 +40,7 @@
     if(e&&e.a>0){st='−'+wF(e.a)+' ج';sty='color:#8A3B12'}
     else if(e){st='مفيش مشتريات';sty='color:#6B6880'}
     else{st='لسه ما اتسجلش';sty='color:#A9A5BC'}
-    return '<button class="wrow" data-wk="buy:'+job+':d:'+ds+'"><span>'+dlong(ds)+(e&&e.n?' <small style="color:#9A96B0">· '+esc(e.n)+'</small>':'')+'</span><b style="font-size:14px;'+sty+'">'+st+' ✏️</b></button>';
+    return '<button class="wrow" data-wk="buy:'+job+':d:'+ds+'"><span>'+dlong(ds)+(e&&e.n?' <small style="color:#9A96B0">· '+esc(e.n)+'</small>':'')+'</span><b style="font-size:14px;'+sty+'">'+st+'</b></button>';
   }
   function vBuy(ym,job){
     var J0=JOB[job]||JOB.ph,B=bsum(ym,job),J=wJob(job,ym),h='',tdy=wToday(),e=B.map[tdy],dl,i;
@@ -48,7 +48,7 @@
     if(tdy.slice(0,7)===ym){
       if(e){
         h+='<div class="wcard" style="background:#DDF0D2"><b>النهاردة '+dlong(tdy)+'</b><br>'+(e.a>0?('سجلت مشتريات بـ '+wF(e.a)+' ج'):'سجلت: مفيش مشتريات')+'</div>';
-        h+='<button class="prim" style="background:#EFEBFC;color:#4B3F9E" data-wk="buy:'+job+':d:'+tdy+'">✏️ تعديل النهاردة</button>';
+        h+='<button class="prim" style="background:#EFEBFC;color:#4B3F9E" data-wk="buy:'+job+':d:'+tdy+'">تعديل النهاردة</button>';
       }else{
         h+='<div class="wcard" style="background:'+J0.bg+'"><b>النهاردة '+dlong(tdy)+'</b><br>فيه مشتريات النهاردة؟</div>';
         h+='<button class="prim" data-wk="buy:'+job+':d:'+tdy+'">➕ أيوه، سجّل مشتريات النهاردة</button>';
@@ -108,9 +108,12 @@
   /* الشاشة */
   var _vWork=window.vWork;
   window.vWork=function(){
+    if(window.wsub==='lg'){window.wsub='exp';return qTop()+fixTxt(_vWork())}
     if(window.wsub==='buy')return vBuy(wMon(),'ph');
     if(window.wsub==='buycc')return vBuy(wMon(),'cc');
     var h=fixTxt(_vWork());
+    h=h.replace(/<button[^>]*data-wk="go:lg"[\s\S]*?<\/button>/,'');
+    if(window.wsub==='exp')h=qTop()+h;
     if(!window.wsub){
       h='<div class="hbg" style="padding:0 0 10px">'+entryBtn('ph')+entryBtn('cc')+'</div>'+h;
     }
@@ -127,6 +130,7 @@
         +wFaint('سجّل مشتريات كل يوم، والبرنامج بيجمعها لوحده وبيخصمها من مرتب الشهر.');
       var anchor='<div class="h2" style="margin:0 0 6px">'+J0.head+'</div>';
       if(h.indexOf(anchor)>-1)h=h.replace(anchor,anchor+btn);else h+=btn;
+      if(job==='ph'){var rc=(wRec(ym).ph||{}).recv;if(rc>0)h+=wFaint('استلمت من دفتر النقدية: '+wF(rc)+' ج');}
       if(job==='ph'&&B.any){
         h=h.replace(/<button class="wrow" data-wk="ded:ph">[\s\S]*?<\/button>/,'<button class="wrow" style="background:#FFF0C4" data-wk="go:buy"><span>🛍️ مشتريات من الصيدلية (بتتخصم)</span><b>−'+wF(B.total)+' ج ›</b></button>');
       }
@@ -150,6 +154,7 @@
 
   var _wUp=window.wUp;
   window.wUp=function(x){
+    if(x==='lg')return 'exp';
     if(x==='buy')return 'ph';
     if(x==='buycc')return 'cc';
     return _wUp(x);
@@ -189,7 +194,7 @@
     for(i=0;i<o.sets.length;i++)h+='<button type="button" class="pchip'+(i===o.cur?' on':'')+'" data-pset="'+i+'">'+esc(o.sets[i].nm)+'</button>';
     h+='</div>';
     for(i=0;i<s.steps.length;i++)h+='<div class="qstep pst'+(t[i]?' done':'')+'" data-pstep="'+i+'"><b>'+(t[i]?'✓':ar(i+1))+'</b><span>'+esc(s.steps[i])+'</span></div>';
-    h+='<div class="prow"><button type="button" class="plink" data-pedit="1">✏️ عدّل المجموعة</button><button type="button" class="plink" data-pnew="1">＋ مجموعة جديدة</button></div>';
+    h+='<div class="prow"><button type="button" class="plink" data-pedit="1">عدّل المجموعة</button><button type="button" class="plink" data-pnew="1">➕ مجموعة جديدة</button></div>';
     h+='<button class="qbtn" id="qok" type="button">عدّت ✓</button>';
     h+='<button class="back" id="qclose" type="button" style="width:100%;margin-top:8px;padding:12px">إغلاق</button>';
     var sh=document.querySelector('#qov .sheet');if(sh)sh.innerHTML=h;
@@ -208,7 +213,7 @@
   function pEdit(isNew){
     var o=pLoad(),s=o.sets[o.cur]||o.sets[0],f=[{l:'اسم المجموعة',t:'text',v:isNew?'':s.nm}],i;
     for(i=0;i<4;i++)f.push({l:'الخطوة '+ar(i+1),t:'text',v:isNew?'':(s.steps[i]||'')});
-    wkOpen(isNew?'➕ مجموعة جديدة':'✏️ تعديل المجموعة',f,function(v){
+    wkOpen(isNew?'➕ مجموعة جديدة':'تعديل المجموعة',f,function(v){
       var nm=String(v[0]||'').trim()||('مجموعة '+(o.sets.length+1)),st=[];
       for(var j=1;j<5;j++){var x=String(v[j]||'').trim();if(x)st.push(x)}
       if(!st.length){toast('اكتب خطوة واحدة على الأقل');return false}
@@ -228,5 +233,122 @@
     document.head.appendChild(st);
     setTimeout(function(){var f=document.getElementById('qf');if(f)f.onclick=pOpen},600);
   })();
+
+  /* ---------- بنود المصروفات السريعة ---------- */
+  var qCat='pc';
+  function qItems(){var st=wSet();return (st.qi||[]).slice()}
+  function qPut(a){var st=wSet();st.qi=a;wSetPut(st)}
+  function qSorted(){return qItems().sort(function(a,b){return (b.u||0)-(a.u||0)||((b.t||0)-(a.t||0))})}
+  function qBump(id){var a=qItems();a.forEach(function(q){if(q.id===id){q.u=(q.u||0)+1;q.t=Date.now()}});qPut(a)}
+  function qTop(){
+    var it=qSorted(),h='';
+    h+='<div class="h2" style="margin:0 0 6px;display:flex;justify-content:space-between;align-items:center"><span> بنود سريعة</span><button type="button" class="plink" data-qmng="1" style="font-size:13px">تعديل البنود</button></div>';
+    h+='<div class="qgrid">';
+    it.slice(0,8).forEach(function(q){
+      h+='<button type="button" class="qbtn2" data-wk="qi:'+q.id+'"><span>'+esc(q.n)+'</span><small>'+(q.a==null?'حدد السعر':wF(q.a)+' ج')+'</small></button>';
+    });
+    h+='<button type="button" class="qbtn2" data-qadd="1" style="background:#EFEBFC;color:#4B3F9E"><span>➕ بند جديد</span><small>يتحفظ ويفضل فوق</small></button>';
+    h+='</div>';
+    return h;
+  }
+  function qManage(){
+    var d=document.getElementById('qxov');
+    if(!d){d=document.createElement('div');d.id='qxov';d.className='ov';d.innerHTML='<div class="sheet"></div>';document.body.appendChild(d)}
+    var it=qItems(),cats=wCats(),h='',i;
+    h+='<div class="qh" style="font-size:19px">بنود المصروفات</div><div class="qs">دوس على البند تعدّله، ومسح يمسحه. البنود دي بتظهر فوق في المصروفات وتتسجل بضغطة.</div>';
+    h+='<div class="lbl">البند الجديد يتحسب في:</div><div class="pchips" style="padding-bottom:6px">';
+    for(i=0;i<cats.length;i++)h+='<button type="button" class="pchip'+(qCat===cats[i][0]?' on':'')+'" data-qcat="'+cats[i][0]+'">'+esc(cats[i][2])+'</button>';
+    h+='</div><div id="qxrows"></div>';
+    h+='<button type="button" class="prim" data-qadd="1">➕ بند جديد</button>';
+    h+='<button type="button" class="back" id="qxclose" style="width:100%;margin-top:8px;padding:12px">إغلاق</button>';
+    d.querySelector('.sheet').innerHTML=h;
+    var rows='';
+    it.forEach(function(q){
+      rows+='<div class="wrow" style="display:flex;align-items:center;gap:6px;padding:6px 10px"><button type="button" class="plink" data-qed="'+q.id+'" style="flex:1;text-align:right;font-size:15px;color:#3A3552">'+esc(q.n)+' · '+(q.a==null?'—':wF(q.a)+' ج')+'</button><button type="button" class="plink" data-qdel="'+q.id+'" style="color:#C0392B;font-size:15px">مسح</button></div>';
+    });
+    d.querySelector('#qxrows').innerHTML=rows||'<div class="qs">لسه مفيش بنود. ضيف أول واحد.</div>';
+    d.style.display='flex';
+  }
+  function qEdit(id){
+    var it=qItems(),q=null,i;
+    for(i=0;i<it.length;i++)if(it[i].id===id)q=it[i];
+    if(!q)return;
+    wkOpen('تعديل البند',[{l:'الاسم',v:q.n},{l:'آخر سعر (اختياري)',t:'number',v:q.a==null?'':q.a}],function(v){
+      var n=String(v[0]||'').replace(/[<>&"']/g,'').trim();
+      if(!n){toast('اكتب الاسم');return false}
+      var a=String(v[1]).trim()===''?null:wNum(v[1]);
+      var arr=qItems();arr.forEach(function(x){if(x.id===id){x.n=n;x.a=a}});qPut(arr);qManage();toast('اتعدل');
+    },function(){qDel(id)},'التعديل بيظهر على طول في البنود السريعة.');
+  }
+  function qDel(id){
+    var arr=qItems().filter(function(x){return x.id!==id});qPut(arr);
+    var d=document.getElementById('qxov');if(d&&d.style.display!=='none')qManage();
+    toast('اتمسح البند');
+  }
+  function qAdd(){
+    wkOpen('➕ بند جديد',[{l:'الاسم (مثلًا: مواصلات المترو)',v:''},{l:'السعر (اختياري، بيتعدل وقت التسجيل)',t:'number',v:''}],function(v){
+      var n=String(v[0]||'').replace(/[<>&"']/g,'').trim();
+      if(!n){toast('اكتب الاسم');return false}
+      var a=String(v[1]).trim()===''?null:wNum(v[1]);
+      var arr=qItems();arr.push({id:'q'+Date.now().toString(36),n:n,c:qCat,a:a,u:1,t:Date.now()});qPut(arr);
+      var d=document.getElementById('qxov');if(d&&d.style.display!=='none')qManage();
+      toast('اتضاف. هتلاقيه فوق في المصروفات');
+    },null,'بيتسجل في: '+(wCat(qCat)?wCat(qCat)[2]:'مشتريات'));
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    while(t&&t!==document.body){
+      if(t.getAttribute){
+        if(t.getAttribute('data-qmng')){qManage();return}
+        if(t.getAttribute('data-qadd')){qAdd();return}
+        if(t.getAttribute('data-qed')){qEdit(t.getAttribute('data-qed'));return}
+        if(t.getAttribute('data-qdel')){qDel(t.getAttribute('data-qdel'));return}
+        if(t.getAttribute('data-qcat')){qCat=t.getAttribute('data-qcat');qManage();return}
+        if(t.id==='qxclose'){var d=document.getElementById('qxov');if(d)d.style.display='none';return}
+        if(t.getAttribute('data-wk')&&t.getAttribute('data-wk').indexOf('qi:')===0){qBump(t.getAttribute('data-wk').slice(3))}
+      }
+      t=t.parentNode;
+    }
+  },true);
+  (function(){
+    var st=document.createElement('style');
+    st.textContent='.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}'
+      +'.qbtn2{border:0;border-radius:16px;background:#FFF0C4;color:#8A3B12;padding:12px 10px;font:inherit;text-align:center;box-shadow:0 1px 4px #0001}'
+      +'.qbtn2 span{display:block;font-weight:800;font-size:15px;line-height:1.35}.qbtn2 small{display:block;font-size:12px;margin-top:3px;opacity:.75}';
+    document.head.appendChild(st);
+  })();
+
+  /* ---------- ترحيل دفتر النقدية (مرة واحدة على جهازه) ---------- */
+  function migLg(){
+    if(wGet('cfg|lgmig',null))return null;
+    var L=null;
+    try{var o=wGet('cfg|lg',null);if(o&&o.l)L=o.l}catch(e){}
+    if(!L){try{L=(typeof LGS!=='undefined')?LGS.map(function(x,i){return {id:'lg'+i,d:x[0],n:x[1],r:x[2],p:x[3],c:x[4]}}):[]}catch(e){L=[]}}
+    if(!L.length){wPut('cfg|lgmig',{at:Date.now(),n:0});return null}
+    var bk={at:Date.now(),n:L.length,ledger:L};
+    try{bk.store=localStorage.getItem('brain.track.v1')}catch(e){}
+    try{localStorage.setItem('rayeq_lg_backup_v1',JSON.stringify(bk))}catch(e){}
+    var paidN=0,paidSum=0,incN=0,incSum=0,phN=0,phSum=0,skipN=0,skipSum=0,i;
+    for(i=0;i<L.length;i++){
+      var x=L[i],d=String(x.d||''),ym=d.slice(0,7);
+      if(!ym)continue;
+      if((x.p||0)>0){
+        var arr=wExp(ym);arr.push({id:wid(),c:'fix',n:(x.n||'من دفتر النقدية'),a:r2(x.p),d:d,k:0});wExpPut(ym,arr);
+        paidN++;paidSum+=x.p;continue;
+      }
+      if(!((x.r||0)>0))continue;
+      var r=wRec(ym),c=x.c||'oth',done=false;
+      if(c==='gov'){if(!(r.gov&&r.gov.r>0)){r.gov=r.gov||{};r.gov.r=r2(x.r);wRecPut(ym,r);done=true}}
+      else if(c==='inv'){if(!(r.inv&&r.inv.paid)){r.inv=r.inv||{};r.inv.paid=1;r.inv.a=r2(x.r);r.inv.d=d;wRecPut(ym,r);done=true}}
+      else if(c==='cc'){if(!(r.cc&&r.cc.pay&&r.cc.pay.a)){r.cc.pay={a:r2(x.r),d:d};wRecPut(ym,r);done=true}}
+      else if(c==='kpi'){if(!(r.cc&&r.cc.x>0)){r.cc=r.cc||{sh:[]};r.cc.x=r2(x.r);wRecPut(ym,r);done=true}}
+      else if(c==='ph'){r.ph=r.ph||{sh:[]};r.ph.recv=r2((r.ph.recv||0)+x.r);r.ph.recvd=d;wRecPut(ym,r);phN++;phSum+=x.r;continue}
+      if(done){incN++;incSum+=x.r}else{skipN++;skipSum+=x.r}
+    }
+    var res={at:Date.now(),n:L.length,paidN:paidN,paidSum:r2(paidSum),incN:incN,incSum:r2(incSum),phN:phN,phSum:r2(phSum),skipN:skipN,skipSum:r2(skipSum)};
+    wPut('cfg|lgmig',res);
+    return res;
+  }
+  window.__lgMig=migLg;
   try{if(window.render&&document.getElementById('main'))render()}catch(e){}
 })();
