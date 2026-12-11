@@ -1,5 +1,5 @@
 /* رايق — أوفلاين أول. أول رسم بييجي من الكاش على طول، والسيرفر بيتحدث في الخلفية. */
-var C='rayeq-app-v19';
+var C='rayeq-app-v20';
 var F=['./','index.html','sync.js','app-a.js','app-b.js','app-load.js','w-extra.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest','../icon-192.png','../icon-512.png','../icon-maskable-512.png','../icon-180.png'];
 /* NET: 'ok' عادي · 'off' السيرفر مش متاح · 'slow' السيرفر بطيء — للاختبار بس */
 var NET='ok';
@@ -38,17 +38,20 @@ self.addEventListener('fetch',function(e){
   }
   if(u.origin!==self.location.origin)return;
   if(e.request.mode==='navigate'){
+    /* الشبكة الأول (بمهلة قصيرة) عشان أي نشر جديد يبان من أول فتحة،
+       والكاش بديل لما النت يقطع أو يتأخر. */
     e.respondWith(caches.open(C).then(function(c){
-      return c.match('index.html',{ignoreSearch:true}).then(function(hit){
-        var net=fetch(e.request).then(function(res){
-          if(res&&res.ok){var cp=res.clone();c.put('index.html',cp).catch(function(){})}
-          return res;
-        }).catch(function(){return null});
-        if(hit)return hit;
-        return net.then(function(res){
-          if(res)return res;
-          return c.match('index.html',{ignoreSearch:true}).then(function(h2){return h2||offlinePage()});
-        });
+      var netP=fetch(e.request).then(function(res){
+        if(res&&res.ok){try{c.put('index.html',res.clone())}catch(_){}}
+        return res;
+      });
+      var cacheP=c.match('index.html',{ignoreSearch:true});
+      var slow=new Promise(function(r){setTimeout(function(){r('slow')},2500)});
+      return Promise.race([netP,slow]).then(function(w){
+        if(w&&w!=='slow')return w;
+        return cacheP.then(function(hit){return hit||netP}).catch(function(){return netP});
+      }).catch(function(){
+        return cacheP.then(function(hit){return hit||offlinePage()});
       });
     }));
     return;
