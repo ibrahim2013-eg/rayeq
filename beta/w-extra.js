@@ -209,6 +209,7 @@
 
   var _wkAct=window.wkAct;
   window.wkAct=function(a){
+    if(a&&a.indexOf('qi:')===0){qTap(a.slice(3));return}
     if(a&&a.indexOf('dadd:')===0){
       var jb=a.slice(5),ym0=wMon();
       wkOpen('خصم جديد',[{l:'المبلغ (جنيه)',t:'number',v:'',p:'مثال ٢٠٠'},{l:'السبب',v:'',p:'مثال: غلط في الشيفت'}],function(v){
@@ -305,17 +306,50 @@
   var qCat='pc';
   function qItems(){var st=wSet();return (st.qi||[]).slice()}
   function qPut(a){var st=wSet();st.qi=a;wSetPut(st)}
-  function qSorted(){return qItems().sort(function(a,b){return (b.u||0)-(a.u||0)||((b.t||0)-(a.t||0))})}
+  function qSorted(){return qItems().sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)||(b.u||0)-(a.u||0)||((b.t||0)-(a.t||0))})}
   function qBump(id){var a=qItems();a.forEach(function(q){if(q.id===id){q.u=(q.u||0)+1;q.t=Date.now()}});qPut(a)}
+  /* تسجيل المصروف بضغطة */
+  function qRecord(q){
+    var ym=wMon(),d=dkey(new Date()),arr=wExp(ym);
+    arr.push({id:wid(),c:q.c||'tr',n:q.n,a:r2(q.a),d:d,k:0});
+    wExpPut(ym,arr);qBump(q.id);
+    toast('اتسجل: '+q.n+' '+wF(q.a)+' ج');render();
+  }
+  function qAskAmt(q,then){
+    wkOpen(q.n+' — السعر',[{l:'المبلغ (جنيه)',t:'number',v:q.a==null?'':q.a,p:'مثال ٢٢'}],function(v){
+      var a=wNum(v[0]);if(!a){toast('اكتب المبلغ الأول');return false}
+      var arr=qItems();arr.forEach(function(x){if(x.id===q.id)x.a=r2(a)});qPut(arr);
+      q.a=r2(a);if(then)then();
+    },null,'السعر بيتحفظ ويظهر على الزرار، وتقدر تغيّره في أي وقت من الرقم اللي تحته.');
+  }
+  function qTap(id){
+    var q=null;qItems().forEach(function(x){if(x.id===id)q=x});
+    if(!q)return;
+    if(q.a==null){qAskAmt(q,function(){qRecord(q)});return}
+    qRecord(q);
+  }
+  /* زرارين أوبر — أول حاجة في المصروفات */
+  (function seedUber(){
+    try{
+      var st=wSet(),qi=(st.qi||[]).slice(),ch=false;
+      [['uber_car','أوبر عربية',22,999],['uber_sco','أوبر اسكوتر',null,998]].forEach(function(u){
+        var f=null;qi.forEach(function(q){if(q.id===u[0])f=q});
+        if(!f){qi.unshift({id:u[0],n:u[1],c:'tr',a:u[2],u:u[3],t:Date.now(),pin:1});ch=true}
+        else if(!f.pin||f.c!=='tr'){f.pin=1;f.c='tr';ch=true}
+      });
+      if(ch){st.qi=qi;wSetPut(st)}
+    }catch(e){}
+  })();
   function qTop(){
     var it=qSorted(),h='';
     h+='<div class="h2" style="margin:0 0 6px;display:flex;justify-content:space-between;align-items:center"><span> بنود سريعة</span><button type="button" class="plink" data-qmng="1" style="font-size:13px">تعديل البنود</button></div>';
     h+='<div class="qgrid">';
     it.slice(0,8).forEach(function(q){
-      h+='<button type="button" class="qbtn2" data-wk="qi:'+q.id+'"><span>'+esc(q.n)+'</span><small>'+(q.a==null?'حدد السعر':wF(q.a)+' ج')+'</small></button>';
+      h+='<button type="button" class="qbtn2" data-wk="qi:'+q.id+'"'+(q.pin?' style="background:#DDEBFF;color:#1E4E8C"':'')+'><span>'+esc(q.n)+'</span><small data-qamt="'+q.id+'" style="text-decoration:underline dotted">'+(q.a==null?'حدد السعر':wF(q.a)+' ج')+'</small></button>';
     });
     h+='<button type="button" class="qbtn2" data-qadd="1" style="background:#EFEBFC;color:#4B3F9E"><span>➕ بند جديد</span><small>يتحفظ ويفضل فوق</small></button>';
     h+='</div>';
+    h+=wFaint('دوسة واحدة تسجّل المصروف بالتاريخ النهاردة. دوس على السعر اللي تحت الاسم تغيّره.');
     return h;
   }
   function qManage(){
@@ -372,7 +406,7 @@
         if(t.getAttribute('data-qdel')){qDel(t.getAttribute('data-qdel'));return}
         if(t.getAttribute('data-qcat')){qCat=t.getAttribute('data-qcat');qManage();return}
         if(t.id==='qxclose'){var d=document.getElementById('qxov');if(d)d.style.display='none';return}
-        if(t.getAttribute('data-wk')&&t.getAttribute('data-wk').indexOf('qi:')===0){qBump(t.getAttribute('data-wk').slice(3))}
+        if(t.getAttribute('data-qamt')){var qi2=t.getAttribute('data-qamt');qItems().forEach(function(x){if(x.id===qi2)qAskAmt(x,null)});e.preventDefault();e.stopImmediatePropagation();return}
       }
       t=t.parentNode;
     }
