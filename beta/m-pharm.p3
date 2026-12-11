@@ -39,7 +39,7 @@ var D=null,AR=[],root=null,Q='',A='',ONLY=false,LOC=false,shown=40,FL=[],ARD='٠
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return ARD[+d]})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function nz(s){return String(s||'').toLowerCase().replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
-function load(){if(D)return;var j={a:[],r:[]};try{j=JSON.parse(document.getElementById('phdata').textContent)}catch(e){}
+function load(){if(D)return;var j={a:[],r:[]};try{var _e=document.getElementById('phdata');var _t=_e?_e.textContent:'';_t=_t.replace(/[\u0000-\u001f]+/g,' ');j=JSON.parse(_t)}catch(e){}
  AR=j.a;D=j.r.map(function(r,i){var ph=r[3]?r[3].split('|'):[];return {i:i,la:r[5]||'',lo:r[6]||'',gu:r[7]||'',nt:r[8]||'',n:r[0],a:AR[r[1]],ad:r[2],p:ph,wa:r[4]===1,s:nz(r[0]+' '+r[2])}})}
 function norm(p){var d=String(p||'').replace(/[^\d+]/g,'');return d}
 function waNum(p){var n=norm(p);if(/^01[0125]\d{8}$/.test(n))return '20'+n.slice(1);return ''}
