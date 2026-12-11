@@ -510,6 +510,8 @@
     try{
       var k='brain.mod.pharm.v1',v=localStorage.getItem(k);
       if(v&&v.indexOf('_e?_e.textContent')<0){localStorage.removeItem(k)}
+      var k2='brain.mod.cx.v23',v2=localStorage.getItem(k2);
+      if(v2&&v2.indexOf('pickPhone')<0){localStorage.removeItem(k2)}
     }catch(e){}
   })();
 
