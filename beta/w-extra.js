@@ -106,6 +106,19 @@
             .replace(/الصيدلية/g,'صيدلية دكتور تامر مصطفى');
   }
   /* الشاشة */
+  /* شاشة الحضور: كول سنتر الأول، وبعده الصيدلية — كل واحد بيفتح شغله */
+  window.wAttCard=function(){
+    var h='<div class="wcard" style="background:#EAF4FF">'
+     +'<div style="font-weight:800;font-size:16px;margin-bottom:2px">\u23f1\ufe0f الحضور والانصراف</div>';
+    [['cc','\ud83c\udfa7 كول سنتر \u2014 صيدلية دكتورة نهى'],['ph','\ud83c\udfea صيدلية دكتور تامر مصطفى']].forEach(function(j){
+      var o=wOpenShift(j[0]);
+      h+='<div class="wkln"><div data-wk="go:'+j[0]+'" style="flex:1;cursor:pointer"><b>'+j[1]+' \u2039</b><small>'+(o?'داخل من '+t12(o[1].i)+' \u00b7 '+dLabel(o[1].d):wDoneToday(j[0]))+'</small></div>'
+        +(o?'<button style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+j[0]+'">\ud83c\udfc1 خرجت</button>'
+           :'<button style="background:#3FA796;color:#fff" data-wk="in:'+j[0]+'">\u23f1\ufe0f دخلت</button>')
+        +'</div>';
+    });
+    return h+'</div>';
+  };
   var _vWork=window.vWork;
   window.vWork=function(){
     if(window.wsub==='lg'){window.wsub='exp';return qTop()+fixTxt(_vWork())}
@@ -114,9 +127,6 @@
     var h=fixTxt(_vWork());
     h=h.replace(/<button[^>]*data-wk="go:lg"[\s\S]*?<\/button>/,'');
     if(window.wsub==='exp')h=qTop()+h;
-    if(!window.wsub){
-      h='<div class="hbg" style="padding:0 0 10px">'+entryBtn('ph')+entryBtn('cc')+'</div>'+h;
-    }
     return h;
   };
 
