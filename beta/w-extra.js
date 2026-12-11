@@ -101,7 +101,8 @@
   /* تسميات الشغل: «الشغل التاني» بقت «شغل»، و«الصيدلية» بقت «صيدلية دكتور تامر مصطفى» */
   function fixTxt(h){
     if(typeof h!=='string'||!h)return h;
-    return h.replace(/الشغل التاني/g,'شغل الكول سنتر')
+    return h.replace(/\s*\u270f\ufe0f/g,'').replace(/\u270f\ufe0f\s*/g,'')
+            .replace(/الشغل التاني/g,'شغل الكول سنتر')
             .replace(/<span>🎧<\/span>شغل(?! الكول سنتر)/g,'<span>🎧</span>شغل الكول سنتر')
             .replace(/🎧 شغل(?! الكول سنتر)/g,'🎧 شغل الكول سنتر')
             .replace(/([\s+])شغل (?=[\u0660-\u06690-9])/g,'$1شغل الكول سنتر ')
@@ -132,21 +133,56 @@
     return h;
   };
 
-  /* زر الدخول من شاشة كل شغل */
+  /* ---------- شاشة الشغل: الترتيب اللي طلبه ---------- */
+  function dedsOf(ym,job){var r=wRec(ym),o=r[job]||{};return (o.deds||[]).slice()}
+  function dedsSum(ym,job){var t=0;dedsOf(ym,job).forEach(function(x){t+=(x.a||0)});return r2(t)}
+  function dedsPut(ym,job,arr){var r=wRec(ym);r[job]=r[job]||{};r[job].deds=arr;wRecPut(ym,r)}
   var _vJob=window.vJob;
   window.vJob=function(job,ym){
-    var h=fixTxt(_vJob(job,ym));
-    if(JOB[job]){
-      var J0=JOB[job],B=bsum(ym,job);
-      var btn='<button class="wrow" style="background:'+J0.bg+';color:'+J0.fg+'" data-wk="go:'+(job==='cc'?'buycc':'buy')+'"><span>'+J0.ic+' مشتريات '+J0.bynm+' (يوم بيوم)</span><b>'+(B.any?('−'+wF(B.total)+' ج'):'لسه ما اتسجلش')+' ›</b></button>'
-        +wFaint('سجّل مشتريات كل يوم، والبرنامج بيجمعها لوحده وبيخصمها من مرتب الشهر.');
-      var anchor='<div class="h2" style="margin:0 0 6px">'+J0.head+'</div>';
-      if(h.indexOf(anchor)>-1)h=h.replace(anchor,anchor+btn);else h+=btn;
-      if(job==='ph'){var rc=(wRec(ym).ph||{}).recv;if(rc>0)h+=wFaint('استلمت من دفتر النقدية: '+wF(rc)+' ج');}
-      if(job==='ph'&&B.any){
-        h=h.replace(/<button class="wrow" data-wk="ded:ph">[\s\S]*?<\/button>/,'<button class="wrow" style="background:#FFF0C4" data-wk="go:buy"><span>🛍️ مشتريات من الصيدلية (بتتخصم)</span><b>−'+wF(B.total)+' ج ›</b></button>');
-      }
-    }
+    if(!JOB[job])return fixTxt(_vJob.apply(null,arguments));
+    var st=wSet(),J=wJob(job,ym),J0=JOB[job];
+    var h=(window.wFromA?wBack('','الحضور والانصراف'):wBack('inc','الدخل'))+wMBar()+'<div class="h2" style="margin:0 0 6px">'+J0.head+'</div>';
+    /* 1) الحضور والانصراف */
+    var open=null;
+    [ym,wMShift(ym,-1)].forEach(function(mm){wRec(mm)[job].sh.forEach(function(x){if(!x.o)open=[mm,x]})});
+    h+='<div class="wcard" style="background:#EAF4FF"><div style="font-weight:800;font-size:15px;margin-bottom:4px">\u23f1\ufe0f الحضور والانصراف</div>';
+    if(open)h+='<div class="wkop">داخل من '+t12(open[1].i)+' ('+dLabel(open[1].d)+')</div><button class="prim" style="background:#E8A93B;color:#2B2A3A" data-wk="out:'+job+'">\ud83c\udfc1 خرجت دلوقتي</button>';
+    else h+='<button class="prim" style="background:#3FA796;margin-top:4px" data-wk="in:'+job+'">\u23f1\ufe0f دخلت دلوقتي</button>';
+    h+='</div>';
+    /* 2) ايام الحضور - الاحدث فوق */
+    var sh=J.sh.slice().sort(function(a,b){return (wTs(b.d,b.i)||0)-(wTs(a.d,a.i)||0)});
+    h+='<div class="h2" style="margin:12px 0 4px">أيام الحضور ('+ar(sh.length)+')</div>';
+    if(!sh.length)h+='<div class="empty"><b>\ud83d\udd50</b>لسه مفيش أيام الشهر ده</div>';
+    sh.forEach(function(x){var m=wMin(x);h+='<button class="wrow" data-wk="sh:'+job+':'+x.id+'"><span>'+dLabel(x.d)+' \u00b7 '+t12(x.i)+' \u2190 '+(x.o?t12(x.to):'لسه')+'</span><b>'+(m?wHM(m)+' \u00b7 '+wF(r2(m/60*J.rate))+' ج':(x.o?'\u26a0\ufe0f راجع الوقت':'شغال'))+'</b></button>'});
+    h+='<button class="prim" style="background:#6C5CE7;margin-top:8px" data-wk="addsh:'+job+'">\u2795 ضيف يوم يدوي</button>';
+    /* 3) اجمالي الشهر */
+    h+='<div class="wtot" style="margin-top:12px"><div>إجمالي الشهر لحد دلوقتي'+(J.tu&&J.sh.length?' (جزئي)':'')+'</div><b>'+wF(J.total)+' ج</b>'+(J.tu&&J.sh.length?wFaint('جزئي: بدل المواصلات غير محدد ومش محسوب'):'')
+      +wFaint('ساعات: '+(J.min?wHM(J.min):'\u0660')+' ('+ar(r2(J.min/60))+' ساعة) \u00d7 قيمة الساعة '+wF(J.rate)+' = '+wF(J.hp)+' ج')
+      +wFaint('+ بدل مواصلات '+(J.tu?'غير محدد':wF(J.tr))+(job==='cc'?' + KPIs: '+wF(J.x):'')+(J.ins?' \u2212 تأمين '+wF(J.ins):''))
+      +(dedsSum(ym,job)?wFaint('\u2212 خصومات '+wF(dedsSum(ym,job))+' ج'):'')
+      +wFaint('الصافي = ساعات + مواصلات + KPIs \u2212 التأمين \u2212 المشتريات \u2212 الخصومات')+'</div>';
+    var days=st[job].days||[];
+    if(days.length){var rd=wRemDays(ym,days);
+      h+='<div class="wcard" style="font-size:14px">باقي '+ar(rd)+' يوم شغل الشهر ده (أيامك: '+days.map(function(d){return DNM[d]}).join('، ')+')</div>'}
+    /* 4) المشتريات */
+    var B=bsum(ym,job);
+    h+='<div class="h2" style="margin:14px 0 4px">المشتريات</div>';
+    h+='<button class="wrow" style="background:'+J0.bg+';color:'+J0.fg+'" data-wk="go:'+(job==='cc'?'buycc':'buy')+'"><span>'+J0.ic+' مشتريات '+J0.bynm+' (يوم بيوم)</span><b>'+(B.any?('\u2212'+wF(B.total)+' ج'):'لسه ما اتسجلش')+' \u203a</b></button>';
+    if(job==='ph'){var rc=(wRec(ym).ph||{}).recv;if(rc>0)h+=wFaint('استلمت من دفتر النقدية: '+wF(rc)+' ج');}
+    /* 5) الخصومات */
+    var DS=dedsOf(ym,job),DT=dedsSum(ym,job);
+    h+='<div class="h2" style="margin:14px 0 4px">خصومات الشهر</div><div class="wcard">';
+    if(!DS.length)h+='<div style="font-size:14px;color:#8C88A3;padding:2px 0 6px">مفيش خصومات مسجلة الشهر ده.</div>';
+    DS.forEach(function(x){
+      h+='<button class="wrow" data-wk="deds:'+job+':'+x.id+'" style="width:100%;margin-top:2px"><span>'+esc(x.n||'خصم')+(x.d?' \u00b7 '+dLabel(x.d):'')+'</span><b style="color:#8A2B2B">\u2212'+wF(x.a)+' ج</b></button>';
+    });
+    h+='<div style="display:flex;justify-content:space-between;padding:8px 2px 2px;font-size:15px"><b>إجمالي الخصومات</b><b>\u2212'+wF(DT)+' ج</b></div>';
+    h+='<button class="prim" style="background:#F6E3E3;color:#8A2B2B;margin-top:6px" data-wk="dadd:'+job+'">\u2795 ضيف خصم</button>';
+    h+=wFaint('الخصم بيتخصم من صافي الشهر. اضغط على أي خصم تعدّله أو تمسحه.');
+    h+='</div>';
+    /* 6) الاعدادات - زي ما هي */
+    var base=fixTxt(_vJob(job,ym)),k=base.indexOf('الإعدادات (بتتعدل)');
+    if(k>-1){var s0=base.lastIndexOf('<div class="h2"',k);h+=base.slice(s0>-1?s0:k)}
     return h;
   };
 
@@ -156,10 +192,9 @@
     var J=_wJob(job,ym);
     if(JOB[job]){
       var B=bsum(ym,job);
-      if(B.any){
-        J.ded=B.total;J.dedu=false;J.buy=B.total;J.buyN=B.n;
-        J.total=r2(J.hp+J.tr+J.x-J.ins-J.ded);
-      }
+      if(B.any){J.ded=B.total;J.dedu=false;J.buy=B.total;J.buyN=B.n}
+      var D=dedsSum(ym,job);
+      if(B.any||D){J.deds=D;J.total=r2(J.hp+J.tr+J.x-J.ins-J.ded-D)}
     }
     return J;
   };
@@ -174,6 +209,24 @@
 
   var _wkAct=window.wkAct;
   window.wkAct=function(a){
+    if(a&&a.indexOf('dadd:')===0){
+      var jb=a.slice(5),ym0=wMon();
+      wkOpen('خصم جديد',[{l:'المبلغ (جنيه)',t:'number',v:'',p:'مثال ٢٠٠'},{l:'السبب',v:'',p:'مثال: غلط في الشيفت'}],function(v){
+        var amt=wNum(v[0]);if(!amt){toast('اكتب المبلغ الأول');return}
+        var arr=dedsOf(ym0,jb);arr.push({id:wid(),a:r2(amt),n:String(v[1]||'').trim(),d:dkey(new Date())});
+        dedsPut(ym0,jb,arr);toast('اتسجل الخصم');render();
+      });
+      return;
+    }
+    if(a&&a.indexOf('deds:')===0){
+      var pp=a.split(':'),jb2=pp[1],id2=pp[2],ym2=wMon(),arr2=dedsOf(ym2,jb2),cur=null;
+      arr2.forEach(function(x){if(x.id===id2)cur=x});
+      if(!cur)return;
+      wkOpen('الخصم',[{l:'المبلغ (جنيه)',t:'number',v:cur.a},{l:'السبب',v:cur.n||''}],function(v){
+        cur.a=r2(wNum(v[0])||0);cur.n=String(v[1]||'').trim();dedsPut(ym2,jb2,arr2);toast('اتعدل');render();
+      },function(){dedsPut(ym2,jb2,arr2.filter(function(x){return x.id!==id2}));toast('اتمسح');render()},'اضغط مسح لو عايز تشيله.');
+      return;
+    }
     if(a&&a.indexOf('buy:')===0){
       var p=a.split(':'),ym=wMon(),job=p[1];
       if(!JOB[job])return;
