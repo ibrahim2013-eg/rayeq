@@ -617,3 +617,138 @@
   window.__lgMig=migLg;
   try{if(window.render&&document.getElementById('main'))render()}catch(e){}
 })();
+
+/* ===== سجل قانت القديم: الليالي اللي كانت في التطبيق القديم =====
+   بتتحط مرة واحدة بس، ولو فيه أي سجل موجود already مش بتلمس حاجة. */
+(function(){
+  if(window.__RYQ_QSEED)return;window.__RYQ_QSEED=1;
+  var K='rayeq_qanet_v1',G='rayeq_qanet_seed_v1';
+  try{
+    if(localStorage.getItem(G))return;
+    var d={recs:[]};
+    try{d=JSON.parse(localStorage.getItem(K)||'{"recs":[]}')||{recs:[]}}catch(e){d={recs:[]}}
+    if(!d.recs)d.recs=[];
+    if(d.recs.length){localStorage.setItem(G,'1');return}
+    var SEED=[
+      {d:'2026-07-02',segs:[[28,76,29,69]],n:129},
+      {d:'2026-07-03',segs:[[30,1,30,60]],n:75,witr:1},
+      {d:'2026-07-08',segs:[[31,1,31,34]],n:34},
+      {d:'2026-07-15',segs:[[32,1,48,17]],n:1097},
+      {d:'2026-07-29',segs:[[48,18,52,49]],n:218,witr:1}
+    ];
+    d.recs=SEED.concat(d.recs);
+    localStorage.setItem(K,JSON.stringify(d));
+    localStorage.setItem(G,'1');
+  }catch(e){}
+})();
+
+/* ===== زرار الرجوع: كل شاشة خطوة، والرجوع بيرجّع اللي قبلها =====
+   النظام القديم كان بيحفظ خطوتين بس، فالشاشات العميقة كانت بتخلص الخطوات
+   وزرار الرجوع يقفل التطبيق. هنا بنحفظ حالة كل شاشة، والرجوع بيرجّعها،
+   وعلى الرئيسية مفيش حاجة محفوظة فزرار الرجوع بيخرج من التطبيق. */
+(function(){
+  if(window.__RYQ_NAV2)return;window.__RYQ_NAV2=1;
+  try{
+    window.bkPush=function(){};
+    window.topLayer=function(){return null};
+    var _toast=window.toast;
+    if(typeof _toast==='function'){
+      window.toast=function(m){try{if(String(m).indexOf('رجوع')>=0)return}catch(e){}return _toast.apply(this,arguments)};
+    }
+  }catch(e){}
+  function ovs(){var a=[],o,i;try{o=document.querySelectorAll('.ov,#cxov')}catch(e){return a}
+    for(i=0;i<o.length;i++){var sd=o[i].style.display;if(sd&&sd!=='none')a.push(o[i])}return a}
+  function edOpen(){try{var e=document.getElementById('ed');return !!(e&&e.style.display&&e.style.display!=='none')}catch(x){return false}}
+  function snap(){
+    var o={};
+    try{
+      o.t=tab;o.s=sub||null;o.h=HAB||null;
+      o.v=(typeof VD!=='undefined'?VD:0);
+      o.w=whenSel||null;
+      o.ws=(typeof wsub!=='undefined'&&wsub)?wsub:null;
+      o.p=(typeof plSel!=='undefined'&&plSel)?plSel:null;
+      o.o=ovs().length;
+      o.e=edOpen()?1:0;
+      o.sum=(typeof SUM!=='undefined'&&SUM)?1:0;
+      o.rep=(typeof REP!=='undefined'&&REP)?1:0;
+      o.ev=(typeof EV!=='undefined'&&EV)?1:0;
+      o.al=(typeof ALLOpen!=='undefined'&&ALLOpen)?1:0;
+      o.dt=(typeof DTSW!=='undefined'&&DTSW)?1:0;
+    }catch(e){}
+    return o;
+  }
+  function j(o){return JSON.stringify(o)}
+  function isHome(s){return s.t==='home'&&!s.s&&!s.h&&!s.o}
+  var STK=[],cur=snap(),SKIP=0,SENT=0,born=Date.now();
+  function sync(){
+    if(SKIP){cur=snap();return}
+    if(Date.now()-born<1200){cur=snap();return}
+    var s=snap();
+    if(j(s)===j(cur))return;
+    var was=cur;cur=s;
+    if(isHome(s)){
+      STK.length=0;
+      if(SENT){SENT=0;SKIP=1;try{history.back()}catch(e){SKIP=0}}
+      return;
+    }
+    STK.push(was);
+    if(!SENT){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}}
+  }
+  function closeOv(){
+    var a=ovs();
+    for(var i=a.length-1;i>=0;i--){
+      var x=a[i],b=null;
+      try{b=x.querySelector('[id$="-x"],.qx')}catch(e){}
+      if(b){try{b.click()}catch(e){x.style.display='none'}}else{x.style.display='none'}
+      return;
+    }
+  }
+  function apply(st){
+    try{
+      if(!st.o){while(ovs().length)closeOv()}
+      if(typeof whEd!=='undefined'&&whEd)whEd=null;
+      tab=st.t||'home';sub=st.s||null;HAB=st.h||null;
+      if(typeof VD!=='undefined')VD=st.v||0;
+      if(st.w)whenSel=st.w;
+      if(typeof wsub!=='undefined')wsub=st.ws||null;
+      if(typeof plSel!=='undefined')plSel=st.p||null;
+      if(typeof SUM!=='undefined')SUM=!!st.sum;
+      if(typeof REP!=='undefined')REP=!!st.rep;
+      if(typeof EV!=='undefined')EV=st.ev?1:0;
+      if(typeof ALLOpen!=='undefined')ALLOpen=!!st.al;
+      if(typeof DTSW!=='undefined')DTSW=st.dt?1:0;
+      render();
+    }catch(e){}
+  }
+  window.addEventListener('popstate',function(e){
+    try{BK.last=0}catch(_){}
+    if(SKIP>0){SKIP--;cur=snap();return}
+    var st=STK.pop();
+    if(!st){SENT=0;cur=snap();return}
+    if(edOpen()&&st.e!==1){
+      try{
+        if(!confirm('في تعديلات مش متسجلة. تحب تسيبها وترجع؟')){
+          STK.push(st);
+          if(!SENT){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}}
+          return;
+        }
+      }catch(x){}
+    }
+    SENT=0;
+    SKIP=1;apply(st);cur=st;
+    setTimeout(function(){
+      SKIP=0;cur=snap();
+      if(STK.length){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}}
+    },30);
+  });
+  var _r=window.render;
+  if(typeof _r==='function'){
+    window.render=function(){var o=_r.apply(this,arguments);try{sync()}catch(e){}return o};
+  }
+  try{
+    var tmo=null,mo=new MutationObserver(function(){
+      clearTimeout(tmo);tmo=setTimeout(function(){try{sync()}catch(e){}},70);
+    });
+    mo.observe(document.body,{attributes:true,childList:true,subtree:true,attributeFilter:['style','class']});
+  }catch(e){}
+})();
