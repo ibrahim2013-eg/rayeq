@@ -240,12 +240,40 @@ function eidWipe(){var n=0,k;for(k in C){var c=C[k];if(c&&(c.eg||c.er)){delete c
 var CXH=null;
 function cxHost(){var e=root;while(e&&e!==document.body){var s=window.getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY))return e;e=e.parentElement}return document.scrollingElement||document.documentElement}
 function mount(el){root=el;SEL=null;load();eidWipe();CXH=cxHost();
- el.innerHTML='<div id="cx"><div class="cxtop"><input class="cxq" id="cx-q" type="search" placeholder="دوّر بالاسم أو الرقم أو الشغل" value="'+esc(Q)+'"></div><div class="cxrest"><input class="cxq2" id="cx-qn" type="search" placeholder="اكتب جزء من الاسم تشوف كل اللي فيه" value="'+esc(F.qn)+'"><div class="cxchiprow"><div class="cxchips" id="cx-chips"></div><button class="cxchmore" id="cx-chmore" aria-label="كل الفلاتر">▾</button></div><div class="cxb"><button class="a" id="cx-add">➕ جديد</button><button class="f" id="cx-f">🔎 فلتر</button><button id="cx-imp">📥 استيراد</button><button id="cx-exp">📤 تصدير</button><button class="s" id="cx-sel">☑️ تحديد</button></div><button class="cxgo" id="cx-off" style="background:#CFE8FF;color:#134A7C">📴 نسخة أوفلاين على التليفون</button><button class="cxgo" id="cx-go">⬇️ روح لآخر واحد وصلتله</button><div class="cxn0"><span id="cx-cnt"></span> <span id="cx-sync"></span></div></div><div id="cx-list"></div></div>';
+ el.innerHTML='<div id="cx"><div class="cxtop"><input class="cxq" id="cx-q" type="search" placeholder="دوّر بالاسم أو الرقم أو الشغل" value="'+esc(Q)+'"></div><div class="cxrest"><input class="cxq2" id="cx-qn" type="search" placeholder="اكتب جزء من الاسم تشوف كل اللي فيه" value="'+esc(F.qn)+'"><div class="cxchiprow"><div class="cxchips" id="cx-chips"></div><button class="cxchmore" id="cx-chmore" aria-label="كل الفلاتر">▾</button></div><div class="cxb"><button class="a" id="cx-add">➕ جديد</button><button class="f" id="cx-f">🔎 فلتر</button><button id="cx-imp">📥 استيراد</button><button id="cx-ph" style="background:#DDF0D2;color:#1F5E3C">📱 من الموبايل</button><button id="cx-exp">📤 تصدير</button><button class="s" id="cx-sel">☑️ تحديد</button></div><button class="cxgo" id="cx-off" style="background:#CFE8FF;color:#134A7C">📴 نسخة أوفلاين على التليفون</button><button class="cxgo" id="cx-go">⬇️ روح لآخر واحد وصلتله</button><div class="cxn0"><span id="cx-cnt"></span> <span id="cx-sync"></span></div></div><div id="cx-list"></div></div>';
  $('cx-q').oninput=function(){Q=this.value;shown=50;draw()};
  $('cx-qn').oninput=function(){F.qn=this.value;shown=50;draw()};
  $('cx-add').onclick=function(){openEd(null)};$('cx-sel').onclick=function(){if(SEL)selOff();else selOn()};
- $('cx-go').onclick=function(){goMark(true)};$('cx-f').onclick=openFilter;$('cx-chmore').onclick=chipMenu;$('cx-imp').onclick=openImp;$('cx-exp').onclick=exportVcf;
- if(window.__SEED){['cx-imp','cx-off'].forEach(function(i){var e=$(i);if(e&&e.parentNode)e.parentNode.removeChild(e)})}else $('cx-off').onclick=function(){if(!hasGS()){say('محتاج نت عشان تعمل النسخة');return}setS('⏳ بعمل النسخة...');push(false,function(){google.script.run.withSuccessHandler(function(r){setS('');say(r&&r.ok?'اتعملت النسخة في Drive: '+r.name+' ('+ar(r.n)+' جهة)':'حصلت مشكلة')}).withFailureHandler(function(){setS('');say('حصلت مشكلة. جرّب تاني.')}).makeOffline()})};
+ $('cx-go').onclick=function(){goMark(true)};$('cx-f').onclick=openFilter;$('cx-chmore').onclick=chipMenu;function pickPhone(){
+  if(!(navigator.contacts&&navigator.contacts.select)){say('الموبايل ده مش بيدعم القراءة المباشرة. استخدم «استيراد» وملف vcf.');return}
+  var pr=navigator.contacts.select(['name','tel'],{multiple:true});
+  if(!pr||typeof pr.then!=='function'){say('مش قادر أفتح جهات الموبايل.');return}
+  pr.then(function(list){
+    if(!list||!list.length)return;
+    var out=[];
+    list.forEach(function(c){
+      var nm=(c.name&&c.name[0])||'';
+      var tels=(c.tel||[]).filter(function(t){return String(t||'').replace(/[^0-9+]/g,'').length>4});
+      if(!nm&&!tels.length)return;
+      var clean=String(nm).replace(/[\r\n]/g,' ').trim();
+      out.push('BEGIN:VCARD');out.push('VERSION:3.0');
+      out.push('FN:'+clean);out.push('N:'+clean+';;;;');
+      tels.forEach(function(t){out.push('TEL;TYPE=CELL:'+String(t).replace(/[^0-9+]/g,''))});
+      out.push('END:VCARD');
+    });
+    if(!out.length){say('مفيش جهات فيها اسم أو رقم.');return}
+    var txt=out.join('\r\n')+'\r\n';
+    openImp();
+    setTimeout(function(){
+      try{window.CX.importText(txt)}catch(e){say('حصلت مشكلة في تجهيز الجهات. جرّب ملف vcf.')}
+    },80);
+  }).catch(function(e){
+    if(e&&String(e.name)==='AbortError')return;
+    say('مقدرتش أقرا جهات الموبايل. تقدر تستخدم «استيراد» وملف vcf.');
+  });
+}
+$('cx-imp').onclick=openImp;var _phb=$('cx-ph');if(_phb)_phb.onclick=pickPhone;$('cx-exp').onclick=exportVcf;
+ if(window.__SEED){['cx-imp','cx-off','cx-ph'].forEach(function(i){var e=$(i);if(e&&e.parentNode)e.parentNode.removeChild(e)})}else $('cx-off').onclick=function(){if(!hasGS()){say('محتاج نت عشان تعمل النسخة');return}setS('⏳ بعمل النسخة...');push(false,function(){google.script.run.withSuccessHandler(function(r){setS('');say(r&&r.ok?'اتعملت النسخة في Drive: '+r.name+' ('+ar(r.n)+' جهة)':'حصلت مشكلة')}).withFailureHandler(function(){setS('');say('حصلت مشكلة. جرّب تاني.')}).makeOffline()})};
  el.onclick=function(ev){var t=ev.target;
   if(SEL){if(t.closest&&t.closest('.cxbar'))return;var sr0=t.closest&&t.closest('.cxr');if(sr0){var sid=sr0.getAttribute('data-cid');if(SEL[sid])delete SEL[sid];else SEL[sid]=1;draw();return}if(t.closest&&t.closest('#cx-sel'))return}
   if(t.closest&&t.closest('a.cxc,a.cxw,a.cxs1'))return;var nw=t.closest&&t.closest('.cxch');if(nw){if(nw.getAttribute('data-psy')){F.psy=!F.psy;shown=50;draw();return}if(nw.getAttribute('data-nwx')){F.w=[];draw();return}var ni=+nw.getAttribute('data-nw'),pk=F.w.indexOf(ni);if(pk>=0)F.w.splice(pk,1);else F.w.push(ni);shown=50;draw();var ce=root&&root.querySelector('[data-nw="'+ni+'"]');if(ce&&ce.scrollIntoView){try{ce.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}return}
