@@ -485,7 +485,7 @@
   (function quietNet(){
     /* المزامنة بجوجل شيت مش شغالة (التوكن ممنوع)، فكل محاولة كانت بتفشل
        وتقلب علم الفشل اللي الشاشة بتقراه كأنه «مفيش نت». بنوقف المحاولات دي. */
-    try{window.hasGS=function(){return false}}catch(e){}
+    /* مبنلمسش hasGS: موديول الدواء/الجهات بيتحمّل من خلاله. بنسكت الرسايل بس. */
     var _toast=window.toast;
     if(typeof _toast==='function'){
       window.toast=function(m){
@@ -502,6 +502,15 @@
         return r;
       };
     }
+  })();
+
+  /* موديول الدواء بيتخزن في المتصفح، والنسخة القديمة كانت بتقرا بيانات مكسورة.
+     لو النسخة المخزنة قديمة، بنمسحها عشان تتحمّل النسخة المصلّحة مرة واحدة. */
+  (function fixPharmCache(){
+    try{
+      var k='brain.mod.pharm.v1',v=localStorage.getItem(k);
+      if(v&&v.indexOf('_e?_e.textContent')<0){localStorage.removeItem(k)}
+    }catch(e){}
   })();
 
   /* ---------- ترحيل دفتر النقدية (مرة واحدة على جهازه) ---------- */
