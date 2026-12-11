@@ -483,7 +483,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
   <button class="back" id="t-x" style="width:100%;margin-top:10px;padding:12px">وقّف</button>
 </div></div>
 
-<script src="app-load.js?v=31" defer></script>
+<script src="app-load.js?v=32" defer></script>
 <script>
 window.XL=(function(){
 var CT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -983,6 +983,7 @@ window.TABLAB={goals:'أهدافي'};
     c.innerHTML='<div style="font-size:30px">🌙</div><div style="flex:1"><div style="font-weight:800;font-size:17px;color:#fff">قيام الليل · قانت</div><div style="color:#a9d6bb;font-size:13px;margin-top:2px">سجّل قراءتك، وشوف مرتبتك</div></div><button id="qopen" style="border:0;border-radius:14px;padding:10px 14px;font:800 14px system-ui;background:#4abe78;color:#04140a">افتح</button>';
     m.insertBefore(c,m.firstChild);
     var b=document.getElementById('qopen');if(b)b.onclick=function(){open('home')};
+    window.__qanetOpen=function(){try{open('home')}catch(e){}};
   }
   try{new MutationObserver(function(){mountCard()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   setTimeout(mountCard,1500);
