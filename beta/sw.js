@@ -1,5 +1,5 @@
 /* رايق — أوفلاين أول. أول رسم بييجي من الكاش على طول، والسيرفر بيتحدث في الخلفية. */
-var C='rayeq-app-v21';
+var C='rayeq-app-v22';
 var F=['./','index.html','sync.js','app-a.js','app-b.js','app-load.js','w-extra.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest','../icon-192.png','../icon-512.png','../icon-maskable-512.png','../icon-180.png'];
 /* NET: 'ok' عادي · 'off' السيرفر مش متاح · 'slow' السيرفر بطيء — للاختبار بس */
 var NET='ok';
@@ -57,7 +57,7 @@ self.addEventListener('fetch',function(e){
     return;
   }
   e.respondWith(caches.open(C).then(function(c){
-    return c.match(e.request,{ignoreSearch:true}).then(function(hit){
+    return c.match(e.request).then(function(hit){
       var net=fetch(e.request).then(function(res){
         if(res&&res.ok)c.put(e.request,res.clone());
         return res;
