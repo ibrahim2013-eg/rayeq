@@ -674,6 +674,7 @@
       o.ev=(typeof EV!=='undefined'&&EV)?1:0;
       o.al=(typeof ALLOpen!=='undefined'&&ALLOpen)?1:0;
       o.dt=(typeof DTSW!=='undefined'&&DTSW)?1:0;
+      o.g=(window.IST&&IST.sub)?IST.sub:null;
     }catch(e){}
     return o;
   }
@@ -717,6 +718,7 @@
       if(typeof EV!=='undefined')EV=st.ev?1:0;
       if(typeof ALLOpen!=='undefined')ALLOpen=!!st.al;
       if(typeof DTSW!=='undefined')DTSW=st.dt?1:0;
+      if(window.IST)IST.sub=st.g||'hub';
       render();
     }catch(e){}
   }
@@ -831,4 +833,70 @@
       t=t.parentNode;
     }
   },true);
+})();
+
+/* ===== أهدافي: مركز بأبواب =====
+   أول باب على اليمين: مليون استغفار. الرقم اللي وصله مش بيتلمس، اللي بيتغير الهدف بس. */
+(function(){
+  if(window.__RYQ_GOALS)return;window.__RYQ_GOALS=1;
+  function TG(){var g=Number(IST.goal||0);return g>0?g:1000000}
+  window.__istGoal=TG;
+  var _ic=window.istCard;
+  if(typeof _ic==='function'){
+    window.istCard=function(){
+      var h=_ic.apply(this,arguments)||'';
+      var tot=istSum(IST.days),tg=TG(),p=Math.min(100,Math.round(tot/tg*100)),left=Math.max(0,tg-tot);
+      var card='<div class="gcard" style="padding:14px 14px 12px">'
+        +'<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">🎯 الهدف: '+istAr(tg)+'</b><span style="font-size:12.5px;color:#8C88A3">'+istAr(p)+'٪</span></div>'
+        +'<div class="gbar" style="margin:9px 0 8px"><i style="width:'+p+'%"></i></div>'
+        +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#7A6A4A;font-weight:700"><span>فاضل '+istAr(left)+'</span>'
+        +'<button class="back" style="background:#F1EFF8;color:#3A3552" data-ist="goal">تعديل الهدف</button></div></div>';
+      return card+h;
+    };
+  }
+  var _ia=window.istAct;
+  window.istAct=function(a){
+    if(a==='hub'){IST.sub='hub';istRender();return}
+    if(a==='qanet'){
+      try{
+        if(window.__qanetOpen)window.__qanetOpen();
+        else{var b=document.getElementById('qopen');if(b)b.click();else toast('قانت مش متاح دلوقتي')}
+      }catch(e){}
+      return;
+    }
+    if(a==='goal'){
+      wkOpen('هدف الاستغفار',[{l:'الهدف (استغفار)',t:'number',v:TG()}],function(v){
+        var g=wNum(v[0]);if(!g){toast('اكتب رقم الهدف');return false}
+        IST.goal=Math.round(g);istSave();istRender();
+      },null,'الرقم اللي وصلته مش بيتغير خالص — الهدف بس هو اللي بيتغير.');
+      return;
+    }
+    return _ia.apply(this,arguments);
+  };
+  function tile(sub,ic,t,s,bg,fg){
+    return '<button data-ist="sub:'+sub+'" style="background:'+bg+';color:'+fg+'"><span style="display:block;font-size:26px;line-height:1.2">'+ic+'</span>'
+      +'<b style="display:block;font-size:15px;margin-top:2px">'+t+'</b>'
+      +'<small style="display:block;font-size:12px;font-weight:600;opacity:.7;margin-top:4px">'+s+'</small></button>';
+  }
+  var GENTER=0;
+  window.vGoals=function(){
+    if(!GENTER){GENTER=1;IST.sub='hub'}
+    if(!IST.sub)IST.sub='hub';
+    if(IST.sub==='ctr')istPull(0);
+    var h='<div class="glt">🎯 أهدافي</div>';
+    if(IST.sub==='hub'){
+      var tot=istSum(IST.days),tg=TG();
+      h+='<div class="hmg">';
+      h+=tile('ctr','🕌','مليون استغفار',istAr(tot)+' من '+istAr(tg),'#D8F1DF','#1F5E3C');
+      h+=tile('qanet','📿','قانت','سجل قيام الليل','#E7F3E9','#052b14');
+      h+=tile('log','📅','سجل الاستغفار','يوم بيوم','#E7E1FF','#4B3F9E');
+      h+=tile('q','🧭','خطتي','برنامجك الشخصي','#FFF1BF','#7C4A03');
+      h+='</div>';
+      h+='<div class="hint" style="text-align:center">دوس على أي باب، وزرار الرجوع في الموبايل بيرجعك هنا.</div>';
+      return h;
+    }
+    h+='<button class="back" data-ist="hub" style="margin:0 0 10px;background:#F1EFF8;color:#3A3552">‹ رجوع للأهداف</button>';
+    h+=IST.sub==='log'?istLog():(IST.sub==='q'?vQ():istCard());
+    return h;
+  };
 })();
