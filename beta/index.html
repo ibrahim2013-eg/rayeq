@@ -585,82 +585,7 @@ window.TABLAB={goals:'أهدافي'};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
-<script>
-/* رايق — شاشة «فضفض»
-   مكان هادي يكتب فيه اللي في صدره، من غير ما حد يقراه. بيتحفظ على الجهاز نفسه. */
-(function(){
-  if(window.__RYQ_FADFAD)return;window.__RYQ_FADFAD=1;
-  var KEY='rayeq_fadfad_v1',MAX=300;
-  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
-  function save(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,MAX)))}catch(e){}}
-  function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
-  function dt(iso){
-    try{var d=new Date(iso),p=function(x){return (x<10?'0':'')+x};
-      return ar(p(d.getDate())+'/'+p(d.getMonth()+1)+' · '+p(d.getHours())+':'+p(d.getMinutes()));
-    }catch(e){return ''}
-  }
-  var st=document.createElement('style');
-  st.textContent=[
-    '#ffb{position:fixed;left:14px;bottom:132px;z-index:9998;border:0;border-radius:18px;padding:12px 16px;font:800 15px/1.2 system-ui,Tahoma;background:#6B5FC7;color:#fff;box-shadow:0 8px 22px rgba(107,95,199,.35)}',
-    '#ffo{position:fixed;inset:0;z-index:9999;background:#F3F0FA;display:none;flex-direction:column;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}',
-    '#ffo.on{display:flex}',
-    '#ffo .ffh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 12px}',
-    '#ffo .ffh b{font-size:20px;color:#3B3560}',
-    '#ffo .ffx{border:0;background:#E7E1FF;color:#4B3F9E;font:800 15px system-ui;border-radius:14px;padding:10px 14px}',
-    '#ffo .ffs{color:#6B6880;font-size:14px;line-height:1.9;margin:0 2px 10px}',
-    '#ffo textarea{width:100%;box-sizing:border-box;min-height:170px;border:1px solid #E4E1F0;border-radius:18px;padding:14px;font:16px/1.9 system-ui,Tahoma;background:#fff;color:#2B2A3A;resize:vertical}',
-    '#ffo .ffb{margin-top:12px;border:0;border-radius:18px;padding:16px;font:800 17px system-ui;background:#2E9C6A;color:#fff}',
-    '#ffo .ffb:disabled{background:#B9D9C7}',
-    '#ffo .ffn{margin:10px 2px 0;color:#6B6880;font-size:14px;line-height:1.9;min-height:22px}',
-    '#ffo .ffl{margin-top:18px}',
-    '#ffo .ffl h4{margin:0 0 8px;font-size:15px;color:#3B3560}',
-    '#ffo .ffe{background:#fff;border:1px solid #EDEAF7;border-radius:16px;padding:12px 14px;margin-bottom:8px}',
-    '#ffo .ffe .t{color:#8C88A3;font-size:12.5px;margin-bottom:6px}',
-    '#ffo .ffe .x{color:#2B2A3A;font-size:15px;line-height:1.95;white-space:pre-wrap;word-break:break-word}',
-    '#ffo .ffd{border:0;background:transparent;color:#9B2C2C;font:700 12.5px system-ui;padding:6px 0 0}'
-  ].join('\n');
-  document.head.appendChild(st);
-  var fab=document.createElement('button');
-  fab.id='ffb';fab.type='button';fab.textContent='💬 فضفض';
-  var ov=document.createElement('div');
-  ov.id='ffo';
-  ov.innerHTML='<div class="ffh"><b>فضفض</b><button class="ffx" type="button" id="ffc">اقفل</button></div>'
-    +'<div class="ffs">اكتب اللي في صدرك زي ما هو. الكلام ده بيتحفظ على جهازك انت بس، ومحدش بيقراه.</div>'
-    +'<textarea id="fft" placeholder="اكتب براحتك…"></textarea>'
-    +'<button class="ffb" type="button" id="ffsv">احفظ</button>'
-    +'<div class="ffn" id="ffn"></div>'
-    +'<div class="ffl"><h4>اللي كتبته قبل كده</h4><div id="ffls"></div></div>';
-  function list(){
-    var a=load(),h='';
-    if(!a.length)h='<div class="ffe"><div class="x" style="color:#8C88A3">لسه مفيش حاجة مكتوبة.</div></div>';
-    for(var i=0;i<a.length;i++){
-      h+='<div class="ffe"><div class="t">'+dt(a[i].t)+'</div><div class="x">'+esc(a[i].x)+'</div><button class="ffd" data-i="'+i+'" type="button">امسح</button></div>';
-    }
-    var box=ov.querySelector('#ffls');if(box){box.innerHTML=h;bind()}
-  }
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function bind(){
-    var bs=ov.querySelectorAll('.ffd');
-    for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
-      var a=load();a.splice(Number(this.getAttribute('data-i')),1);save(a);list();
-    };
-  }
-  function open(){ov.classList.add('on');list();setTimeout(function(){var t=ov.querySelector('#fft');if(t)t.focus()},120)}
-  function close(){ov.classList.remove('on')}
-  function flash(m){var n=ov.querySelector('#ffn');if(n){n.textContent=m;setTimeout(function(){if(n.textContent===m)n.textContent=''},4000)}}
-  fab.onclick=open;
-  document.body.appendChild(fab);
-  document.body.appendChild(ov);
-  ov.querySelector('#ffc').onclick=close;
-  ov.querySelector('#ffsv').onclick=function(){
-    var t=ov.querySelector('#fft'),v=(t.value||'').trim();
-    if(!v){flash('اكتب حاجة الأول، ولا حتى كلمة.');return}
-    var a=load();a.unshift({t:new Date().toISOString(),x:v});save(a);
-    t.value='';list();flash('اتحفظ. خد نفس وكمّل يومك.');
-  };
-})();
 
-</script>
 <script>
 (function(){
   if(window.__RYQ_QANET)return;window.__RYQ_QANET=1;
@@ -942,8 +867,12 @@ window.TABLAB={goals:'أهدافي'};
       h+='<div class="qbar"><button id="qgo4">الرئيسية</button><button id="qadd4">+ سجل</button><button id="qlog4">السجل</button><button class="on">الحاسبة</button></div>';
     }else{
       var all=d.recs.reduce(function(a,r){return a+tot(r)},0);
-      h+='<div class="qc"><div class="lab">إجمالي الآيات</div><div class="qbig">'+num(all)+'</div></div>';
-      h+='<div class="r3"><div><div class="lab">إجمالي الليالي</div><div class="v">'+ar(s.days)+'</div></div><div><div class="lab">أطول سلسلة</div><div class="v">🔥 '+ar(s.best)+'</div></div><div><div class="lab">أطول عدم غفلة</div><div class="v" style="font-size:15px;line-height:1.5">'+nightsW(s.bestG)+'</div></div></div>';
+      h+='<div class="sec"><b>سجل الصلوات</b></div><div class="hint" style="text-align:center;margin:-4px 0 10px">تتبع تقدمك واستمراريتك</div>';
+      h+='<div class="qc" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><div class="lab">إجمالي الآيات</div><div class="qbig">'+num(all)+'</div></div><div style="font-size:34px;line-height:1">📖</div></div>';
+      h+='<div class="r3"><div><div class="lab">إجمالي الليالي</div><div class="v">'+ar(s.days)+'</div></div><div><div class="lab">سلسلة الاستمرارية</div><div class="v">🔥 '+ar(s.cur)+'</div></div><div><div class="lab">أطول سلسلة</div><div class="v">'+ar(s.best)+'</div></div></div>';
+      h+='<div class="hint" style="text-align:center;margin:-2px 0 10px">أطول عدم غفلة: '+nightsW(s.bestG)+'</div>';
+      h+=chartHTML(d);
+      if(!d.recs.length)h+='<div class="qc"><div class="hint" style="margin:0">لسه مفيش ليالي متسجلة. اضغط «+ سجل» وسجل أول ليلة، وكل الأرقام والتقويم هنا هيتظبطوا لوحدهم.</div></div>';
       var totals=[0,0,0,0];ks.forEach(function(k){totals[rank(s.byDay[k])]++});
       h+='<div class="sec"><b>توزيع المراتب</b></div><div class="qc">';
       for(var i=3;i>=0;i--){
