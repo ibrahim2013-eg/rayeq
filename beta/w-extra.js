@@ -5,8 +5,8 @@
 (function(){
   if(window.__RYQ_BUY)return;window.__RYQ_BUY=1;
   var DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  var JOB={ph:{nm:'صيدلية د. تامر',ic:'🛍️',bg:'#FFF0C4',fg:'#8A3B12',head:'🏪 الصيدلية'},
-           cc:{nm:'الكول سنتر',ic:'🧾',bg:'#E6F0FF',fg:'#1E4E8C',head:'🎧 الشغل التاني'}};
+  var JOB={ph:{nm:'صيدلية دكتور تامر مصطفى',bynm:'صيدلية دكتور تامر مصطفى',ic:'🛍️',bg:'#FFF0C4',fg:'#8A3B12',head:'🏪 صيدلية دكتور تامر مصطفى'},
+           cc:{nm:'شغل',bynm:'الشغل',ic:'🧾',bg:'#E6F0FF',fg:'#1E4E8C',head:'🎧 شغل'}};
 
   function bmap(ym,job){var r=wRec(ym),o=r[job]||{};return o.buy||{}}
   function bsum(ym,job){
@@ -44,7 +44,7 @@
   }
   function vBuy(ym,job){
     var J0=JOB[job]||JOB.ph,B=bsum(ym,job),J=wJob(job,ym),h='',tdy=wToday(),e=B.map[tdy],dl,i;
-    h+=wBack(job,J0.head.replace(/^\S+\s/,''))+wMBar()+'<div class="h2" style="margin:0 0 6px">'+J0.ic+' مشتريات '+J0.nm+'</div>';
+    h+=wBack(job,J0.head.replace(/^\S+\s/,''))+wMBar()+'<div class="h2" style="margin:0 0 6px">'+J0.ic+' مشتريات '+J0.bynm+'</div>';
     if(tdy.slice(0,7)===ym){
       if(e){
         h+='<div class="wcard" style="background:#DDF0D2"><b>النهاردة '+dlong(tdy)+'</b><br>'+(e.a>0?('سجلت مشتريات بـ '+wF(e.a)+' ج'):'سجلت: مفيش مشتريات')+'</div>';
@@ -57,7 +57,7 @@
     }
     h+='<div class="wtot"><div>إجمالي مشتريات '+wMName(ym)+'</div><b>'+wF(B.total)+' ج</b>'
       +wFaint(B.any
-        ?('مجموع '+ar(B.n)+' يوم فيها مشتريات · بيتخصم من مرتب '+J0.nm+'، فالصافي '+wF(J.total)+' ج')
+        ?('مجموع '+ar(B.n)+' يوم فيها مشتريات · بيتخصم من مرتب '+J0.bynm+'، فالصافي '+wF(J.total)+' ج')
         :'لسه مفيش أي يوم متسجل. سجّل مشتريات كل يوم، والبرنامج هيجمعها لوحده.')
       +'</div>';
     dl=daysOf(ym,job);
@@ -79,7 +79,7 @@
       if(!(x>0)){toast('المبلغ مش مفهوم، اكتب رقم');return false}
       setDay(ym,job,ds,x,n);toast('اتسجل '+wF(x)+' ج');render();
     },m[ds]?function(){setDay(ym,job,ds,null,null);toast('اتمسح');render()}:null,
-    'المبلغ بيتجمع مع باقي أيام الشهر، وبيتخصم من مرتب '+JOB[job].nm+' آخر الشهر.');
+    'المبلغ بيتجمع مع باقي أيام الشهر، وبيتخصم من مرتب '+JOB[job].bynm+' آخر الشهر.');
   }
   function addDay(ym,job){
     var last=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
@@ -93,16 +93,24 @@
   }
   function entryBtn(job){
     var J0=JOB[job],B=bsum(wMon(),job);
-    return '<button class="hbig" style="background:'+J0.bg+';color:'+J0.fg+'" data-wk="go:'+(job==='cc'?'buycc':'buy')+'"><span>'+J0.ic+'</span>مشتريات '+J0.nm
+    return '<button class="hbig" style="background:'+J0.bg+';color:'+J0.fg+'" data-wk="go:'+(job==='cc'?'buycc':'buy')+'"><span>'+J0.ic+'</span>مشتريات '+J0.bynm
       +'<small style="display:block;font-size:13px;font-weight:600;color:'+J0.fg+'">'+(B.any?('الشهر ده: '+wF(B.total)+' ج'):'اضغط وسجّل مشتريات النهاردة')+'</small></button>';
   }
 
+
+  /* تسميات الشغل: «الشغل التاني» بقت «شغل»، و«الصيدلية» بقت «صيدلية دكتور تامر مصطفى» */
+  function fixTxt(h){
+    if(typeof h!=='string'||!h)return h;
+    return h.replace(/الشغل التاني/g,'شغل')
+            .replace(/صيدلية د\. تامر/g,'صيدلية دكتور تامر مصطفى')
+            .replace(/الصيدلية/g,'صيدلية دكتور تامر مصطفى');
+  }
   /* الشاشة */
   var _vWork=window.vWork;
   window.vWork=function(){
     if(window.wsub==='buy')return vBuy(wMon(),'ph');
     if(window.wsub==='buycc')return vBuy(wMon(),'cc');
-    var h=_vWork();
+    var h=fixTxt(_vWork());
     if(!window.wsub){
       h='<div class="hbg" style="padding:0 0 10px">'+entryBtn('ph')+entryBtn('cc')+'</div>'+h;
     }
@@ -112,10 +120,10 @@
   /* زر الدخول من شاشة كل شغل */
   var _vJob=window.vJob;
   window.vJob=function(job,ym){
-    var h=_vJob(job,ym);
+    var h=fixTxt(_vJob(job,ym));
     if(JOB[job]){
       var J0=JOB[job],B=bsum(ym,job);
-      var btn='<button class="wrow" style="background:'+J0.bg+';color:'+J0.fg+'" data-wk="go:'+(job==='cc'?'buycc':'buy')+'"><span>'+J0.ic+' مشتريات '+J0.nm+' (يوم بيوم)</span><b>'+(B.any?('−'+wF(B.total)+' ج'):'لسه ما اتسجلش')+' ›</b></button>'
+      var btn='<button class="wrow" style="background:'+J0.bg+';color:'+J0.fg+'" data-wk="go:'+(job==='cc'?'buycc':'buy')+'"><span>'+J0.ic+' مشتريات '+J0.bynm+' (يوم بيوم)</span><b>'+(B.any?('−'+wF(B.total)+' ج'):'لسه ما اتسجلش')+' ›</b></button>'
         +wFaint('سجّل مشتريات كل يوم، والبرنامج بيجمعها لوحده وبيخصمها من مرتب الشهر.');
       var anchor='<div class="h2" style="margin:0 0 6px">'+J0.head+'</div>';
       if(h.indexOf(anchor)>-1)h=h.replace(anchor,anchor+btn);else h+=btn;
@@ -159,5 +167,7 @@
     return _wkAct(a);
   };
 
+  var _vAtt=window.vAtt;window.vAtt=function(){return fixTxt(_vAtt.apply(null,arguments))};
+  var _vPay=window.vPay;window.vPay=function(){return fixTxt(_vPay.apply(null,arguments))};
   try{if(window.render&&document.getElementById('main'))render()}catch(e){}
 })();
