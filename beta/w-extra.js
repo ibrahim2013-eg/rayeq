@@ -125,7 +125,6 @@
     if(window.wsub==='buy')return vBuy(wMon(),'ph');
     if(window.wsub==='buycc')return vBuy(wMon(),'cc');
     var h=fixTxt(_vWork());
-    h=h.replace(/<button[^>]*data-wk="go:lg"[\s\S]*?<\/button>/,'');
     if(window.wsub==='exp')h=qTop()+h;
     return h;
   };
