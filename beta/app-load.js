@@ -1,7 +1,7 @@
 /* بيحمّل كود رايق من جزئين وبيشغّله كملف واحد، عشان الترتيب يفضل زي الأصل بالظبط.
    الشبكة الأول ورقم نسخة في اللينك: أي نشر جديد بيوصل على طول، والكاش بديل لو النت قطع. */
 (function(){
-  var VER='18';
+  var VER='19';
   var TIMEOUT=6000;
   function withTimeout(p,ms,label){
     return new Promise(function(res,rej){
@@ -32,6 +32,7 @@
       if(!t[0]||!t[1])throw new Error('empty-module');
       var m=document.getElementById('bootmsg');if(m&&m.parentNode)m.parentNode.removeChild(m);
       (0,eval)(t[0]+t[1]);
+      return get('w-extra.js').then(function(x){if(x)(0,eval)(x)}).catch(function(){});
     }).catch(function(e){
       try{console.error('rayeq load failed',e)}catch(x){}
       showErr();
