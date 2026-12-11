@@ -419,6 +419,68 @@
     document.head.appendChild(st);
   })();
 
+  /* ---------- المشطوب عليه مبيختفيش لوحده + الحذف بإيده ---------- */
+  (function keepDone(){
+    try{
+      window.live=function(){var a=[];for(var k in S.items){var i=S.items[k];if(i&&!i.del&&i.k!=='place'&&i.k!=='cats')a.push(i)}a.sort(function(x,y){return x.cr-y.cr});return a};
+      window.liveD=function(){return window.live()};
+    }catch(e){}
+    function findIt(id){var f=null;for(var k in S.items){var i=S.items[k];if(i&&i.id===id)f=i}return f}
+    function sheet(title,text,okLabel,onOk){
+      var d=document.getElementById('tdelov');
+      if(!d){d=document.createElement('div');d.id='tdelov';d.className='ov';document.body.appendChild(d)}
+      d.innerHTML='<div class="sheet"><div class="qh" style="font-size:18px">'+esc(title)+'</div><div class="qs">'+esc(text)+'</div>'
+        +'<button type="button" class="prim" id="tdel-ok" style="background:#F6E3E3;color:#8A2B2B">'+esc(okLabel)+'</button>'
+        +'<button type="button" class="back" id="tdel-no" style="width:100%;margin-top:8px;padding:12px">إلغاء</button></div>';
+      d.style.display='flex';
+      d.querySelector('#tdel-ok').onclick=function(){d.style.display='none';onOk()};
+      d.querySelector('#tdel-no').onclick=function(){d.style.display='none'};
+    }
+    function delOne(id){
+      var it=findIt(id);if(!it)return;
+      sheet('حذف البند','هيتحذف نهائيًا: «'+it.t+'»','احذف',function(){it.del=1;put(it);toast('اتحذف')});
+    }
+    function doneCount(){var n=0;for(var k in S.items){var i=S.items[k];if(i&&!i.del&&i.done&&i.k!=='place'&&i.k!=='cats')n++}return n}
+    function delDone(){
+      var n=doneCount();
+      if(!n){toast('مفيش حاجة مشطوب عليها');return}
+      sheet('حذف كل اللي تم الانتهاء منه','هيتحذف نهائيًا '+ar(n)+' بند. مش هينفع ترجعهم تاني.','احذف '+ar(n),function(){
+        for(var k in S.items){var j=S.items[k];if(j&&!j.del&&j.done&&j.k!=='place'&&j.k!=='cats'){j.del=1;S.pend[j.id]=1}}
+        persist();render();toast('اتحذف '+ar(n)+' بند');
+      });
+    }
+    window.__tdelDone=delDone;window.__tdelOne=delOne;
+    ['rowH','doneRowH'].forEach(function(fn){
+      var base=window[fn];if(typeof base!=='function')return;
+      window[fn]=function(i){
+        var h=base.apply(null,arguments);
+        if(!i||!i.id||typeof h!=='string')return h;
+        if(h.indexOf('data-tdel="'+i.id+'"')>-1)return h;
+        var b='<button class="ed" data-tdel="'+i.id+'" aria-label="حذف" style="color:#C0392B;font-size:12px;font-weight:700">حذف</button>';
+        var k=h.lastIndexOf('</div>');
+        return k>-1?(h.slice(0,k)+b+h.slice(k)):h;
+      };
+    });
+    var _vWhen=window.vWhen;
+    if(typeof _vWhen==='function'){
+      window.vWhen=function(){
+        var h=_vWhen.apply(null,arguments),n=doneCount();
+        if(!n)return h;
+        return h+'<button class="back" data-tdeldone="1" style="width:100%;margin:10px 0 4px;padding:12px;background:#F6E3E3;color:#8A2B2B;border-radius:14px;font-weight:700;font-size:15px">احذف كل اللي تم الانتهاء منه ('+ar(n)+')</button>'+wFaint('مفيش حاجة بتتحذف لوحدها. الشطب بيعلّم بس، والحذف بإيدك.');
+      };
+    }
+    document.addEventListener('click',function(e){
+      var t=e.target;
+      while(t&&t!==document.body){
+        if(t.getAttribute){
+          if(t.getAttribute('data-tdel')){delOne(t.getAttribute('data-tdel'));e.preventDefault();e.stopImmediatePropagation();return}
+          if(t.getAttribute('data-tdeldone')){delDone();e.preventDefault();e.stopImmediatePropagation();return}
+        }
+        t=t.parentNode;
+      }
+    },true);
+  })();
+
   /* ---------- إسكات الشبكة: مفيش ادعاء «مفيش نت» ومفيش رسايل سيرفر حمرا ---------- */
   (function quietNet(){
     /* المزامنة بجوجل شيت مش شغالة (التوكن ممنوع)، فكل محاولة كانت بتفشل
