@@ -169,5 +169,64 @@
 
   var _vAtt=window.vAtt;window.vAtt=function(){return fixTxt(_vAtt.apply(null,arguments))};
   var _vPay=window.vPay;window.vPay=function(){return fixTxt(_vPay.apply(null,arguments))};
+
+  /* ---------- وقفة: خطوات بتتعلم واحدة واحدة + أكتر من مجموعة ---------- */
+  var PK='rayeq_pause_v1';
+  var PDEF={sets:[
+    {nm:'المجموعة الأولى',steps:['قوم واقف من مكانك. ٥ ثواني، الجسم الأول.','مية باردة أو اغسل وشك بمية ساقعة.','اطلع من الأوضة وامشي ٦٠ خطوة.','قول لنفسك: «أنا مش محتاجها، أنا تعبان».']},
+    {nm:'المجموعة التانية',steps:['اقفل الموبايل وحطه في أوضة تانية.','اتوضى واغسل وشك.','صلي ركعتين أو اقعد اقرا صفحة.','اتصل بأي حد واتكلم دقيقتين.']},
+    {nm:'المجموعة التالتة',steps:['اقفل الشاشة وعد ٢٠ نفس عميق.','اشرب مية وافتح الشباك.','نزّل ورقة واكتب اللي مضايقك في ٣ سطور.','امشي ٦٠ خطوة وارجع.']}
+  ],cur:0,done:{}};
+  function pLoad(){try{var o=JSON.parse(localStorage.getItem(PK)||'null');if(o&&o.sets&&o.sets.length)return o}catch(e){}return JSON.parse(JSON.stringify(PDEF))}
+  function pSave(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}}
+  function pDay(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function pToday(o){if(!o.done)o.done={};if(!o.done[pDay()])o.done[pDay()]=[0,0,0,0];return o.done[pDay()]}
+  function pRender(){
+    var o=pLoad(),t=pToday(o),s=o.sets[o.cur]||o.sets[0],i,h='';
+    h+='<div class="qh" style="font-size:20px">⏸ وقفة</div>';
+    h+='<div class="qs">دوس على أي خطوة خلصتها. ٩٠ ثانية وبتعدي.</div>';
+    h+='<div class="pchips">';
+    for(i=0;i<o.sets.length;i++)h+='<button type="button" class="pchip'+(i===o.cur?' on':'')+'" data-pset="'+i+'">'+esc(o.sets[i].nm)+'</button>';
+    h+='</div>';
+    for(i=0;i<s.steps.length;i++)h+='<div class="qstep pst'+(t[i]?' done':'')+'" data-pstep="'+i+'"><b>'+(t[i]?'✓':ar(i+1))+'</b><span>'+esc(s.steps[i])+'</span></div>';
+    h+='<div class="prow"><button type="button" class="plink" data-pedit="1">✏️ عدّل المجموعة</button><button type="button" class="plink" data-pnew="1">＋ مجموعة جديدة</button></div>';
+    h+='<button class="qbtn" id="qok" type="button">عدّت ✓</button>';
+    h+='<button class="back" id="qclose" type="button" style="width:100%;margin-top:8px;padding:12px">إغلاق</button>';
+    var sh=document.querySelector('#qov .sheet');if(sh)sh.innerHTML=h;
+    var a=document.querySelectorAll('#qov [data-pstep]');
+    for(i=0;i<a.length;i++)a[i].onclick=function(){pToggle(+this.getAttribute('data-pstep'))};
+    var c=document.querySelectorAll('#qov [data-pset]');
+    for(i=0;i<c.length;i++)c[i].onclick=function(){var o2=pLoad();o2.cur=+this.getAttribute('data-pset');pSave(o2);pRender()};
+    var ed=document.querySelector('#qov [data-pedit]');if(ed)ed.onclick=function(){pEdit(false)};
+    var nw=document.querySelector('#qov [data-pnew]');if(nw)nw.onclick=function(){pEdit(true)};
+    var ok=document.getElementById('qok');
+    if(ok)ok.onclick=function(){pClose();try{qAdd('w')}catch(e){}};
+    var cl=document.getElementById('qclose');if(cl)cl.onclick=pClose;
+  }
+  function pClose(){var v=document.getElementById('qov');if(v)v.style.display='none';var f=document.getElementById('qf');if(f)f.style.display=''}
+  function pToggle(i){var o=pLoad(),t=pToday(o);t[i]=t[i]?0:1;o.done[pDay()]=t;pSave(o);pRender()}
+  function pEdit(isNew){
+    var o=pLoad(),s=o.sets[o.cur]||o.sets[0],f=[{l:'اسم المجموعة',t:'text',v:isNew?'':s.nm}],i;
+    for(i=0;i<4;i++)f.push({l:'الخطوة '+ar(i+1),t:'text',v:isNew?'':(s.steps[i]||'')});
+    wkOpen(isNew?'➕ مجموعة جديدة':'✏️ تعديل المجموعة',f,function(v){
+      var nm=String(v[0]||'').trim()||('مجموعة '+(o.sets.length+1)),st=[];
+      for(var j=1;j<5;j++){var x=String(v[j]||'').trim();if(x)st.push(x)}
+      if(!st.length){toast('اكتب خطوة واحدة على الأقل');return false}
+      var o2=pLoad();
+      if(isNew){o2.sets.push({nm:nm,steps:st});o2.cur=o2.sets.length-1}
+      else{o2.sets[o2.cur]={nm:nm,steps:st}}
+      pSave(o2);pRender();toast('اتحفظت المجموعة');
+    },(!isNew&&o.sets.length>1)?function(){var o2=pLoad();o2.sets.splice(o2.cur,1);o2.cur=0;pSave(o2);pRender();toast('اتمسحت المجموعة')}:null,
+    'المجموعة بتتخزن على جهازك إنت بس.');
+  }
+  function pOpen(){pRender();var v=document.getElementById('qov');if(v)v.style.display='flex';var f=document.getElementById('qf');if(f)f.style.display='none'}
+  (function(){
+    var st=document.createElement('style');
+    st.textContent='#qov .qstep{cursor:pointer}#qov .qstep.done{opacity:.55}#qov .qstep.done span{text-decoration:line-through}'
+      +'#qov .pchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}#qov .pchip{border:1px solid #D8D2F0;background:#fff;border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;color:#3A3552}'
+      +'#qov .pchip.on{background:#4B3F9E;color:#fff;border-color:#4B3F9E}#qov .prow{display:flex;gap:8px;justify-content:space-between;margin:2px 0 8px}#qov .plink{border:0;background:none;font:inherit;font-size:12.5px;color:#6E68A8;padding:4px}';
+    document.head.appendChild(st);
+    setTimeout(function(){var f=document.getElementById('qf');if(f)f.onclick=pOpen},600);
+  })();
   try{if(window.render&&document.getElementById('main'))render()}catch(e){}
 })();
