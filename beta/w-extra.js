@@ -706,7 +706,7 @@
   }
   function apply(st){
     try{
-      if(!st.o){while(ovs().length)closeOv()}
+      if(!st.o){var _g=0;while(ovs().length&&_g++<4)closeOv()}
       if(typeof whEd!=='undefined'&&whEd)whEd=null;
       tab=st.t||'home';sub=st.s||null;HAB=st.h||null;
       if(typeof VD!=='undefined')VD=st.v||0;
