@@ -419,6 +419,29 @@
     document.head.appendChild(st);
   })();
 
+  /* ---------- إسكات الشبكة: مفيش ادعاء «مفيش نت» ومفيش رسايل سيرفر حمرا ---------- */
+  (function quietNet(){
+    /* المزامنة بجوجل شيت مش شغالة (التوكن ممنوع)، فكل محاولة كانت بتفشل
+       وتقلب علم الفشل اللي الشاشة بتقراه كأنه «مفيش نت». بنوقف المحاولات دي. */
+    try{window.hasGS=function(){return false}}catch(e){}
+    var _toast=window.toast;
+    if(typeof _toast==='function'){
+      window.toast=function(m){
+        var s=String(m==null?'':m);
+        if(s.indexOf('مش عارف يجيب من السيرفر')>-1||s.indexOf('مفيش نت')>-1||s.indexOf('\ud83d\udcf4')>-1)return;
+        return _toast.apply(null,arguments);
+      };
+    }
+    var _render=window.render;
+    if(typeof _render==='function'){
+      window.render=function(){
+        var r=_render.apply(null,arguments);
+        try{var ob=document.getElementById('offb');if(ob){ob.style.display='none';ob.textContent=''}}catch(e){}
+        return r;
+      };
+    }
+  })();
+
   /* ---------- ترحيل دفتر النقدية (مرة واحدة على جهازه) ---------- */
   function migLg(){
     if(wGet('cfg|lgmig',null))return null;
