@@ -1,5 +1,5 @@
 /* رايق — أوفلاين أول. أول رسم بييجي من الكاش على طول، والسيرفر بيتحدث في الخلفية. */
-var C='rayeq-app-v18';
+var C='rayeq-app-v19';
 var F=['./','index.html','sync.js','app-a.js','app-b.js','app-load.js','w-extra.js','m-contacts.html','m-pharm.p1','m-pharm.p2','m-pharm.p3','manifest.webmanifest','../icon-192.png','../icon-512.png','../icon-maskable-512.png','../icon-180.png'];
 /* NET: 'ok' عادي · 'off' السيرفر مش متاح · 'slow' السيرفر بطيء — للاختبار بس */
 var NET='ok';
