@@ -419,6 +419,30 @@
     document.head.appendChild(st);
   })();
 
+  /* ---------- شريط التابات: مثبّت في القاع، ومستحيل يتغطى ---------- */
+  (function pinNav(){
+    try{
+      var st=document.createElement('style');st.id='navpin';
+      st.textContent='#nav{position:fixed!important;left:0;right:0;bottom:0;z-index:1000!important;'
+        +'max-width:560px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;'
+        +'min-height:56px;flex:0 0 auto}'
+        +'#main{min-height:0!important;padding-bottom:calc(var(--navh,84px) + 14px)!important}'
+        +'#qf{bottom:calc(var(--navh,84px) + 14px)!important}';
+      (document.head||document.documentElement).appendChild(st);
+    }catch(e){}
+    function syncNav(){
+      try{
+        var n=document.getElementById('nav');if(!n)return;
+        var h=Math.round(n.getBoundingClientRect().height);
+        if(h>0)document.documentElement.style.setProperty('--navh',h+'px');
+      }catch(e){}
+    }
+    setTimeout(syncNav,200);setTimeout(syncNav,900);setTimeout(syncNav,2200);
+    window.addEventListener('resize',syncNav);
+    window.addEventListener('orientationchange',syncNav);
+    setInterval(syncNav,2500);
+  })();
+
   /* ---------- المشطوب عليه مبيختفيش لوحده + الحذف بإيده ---------- */
   (function keepDone(){
     try{
