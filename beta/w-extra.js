@@ -642,106 +642,68 @@
   }catch(e){}
 })();
 
-/* ===== زرار الرجوع: كل شاشة خطوة، والرجوع بيرجّع اللي قبلها =====
-   النظام القديم كان بيحفظ خطوتين بس، فالشاشات العميقة كانت بتخلص الخطوات
-   وزرار الرجوع يقفل التطبيق. هنا بنحفظ حالة كل شاشة، والرجوع بيرجّعها،
-   وعلى الرئيسية مفيش حاجة محفوظة فزرار الرجوع بيخرج من التطبيق. */
+/* ===== زرار الرجوع: خطوة واحدة لكل طبقة =====
+   كل ضغطة رجوع بتقفل طبقة واحدة بس (شيت، أو شاشة جوه الشاشة، أو رجوع للرئيسية)،
+   وبيفضل في تاريخ المتصفح خطوة احتياطية واحدة طول ما فيه طبقات مفتوحة.
+   على الرئيسية مفيش خطوات، فالرجوع بيخرج من التطبيق. مفيش لوب ولا شاشة بترجع تفتح. */
 (function(){
-  if(window.__RYQ_NAV2)return;window.__RYQ_NAV2=1;
+  if(window.__RYQ_NAV3)return;window.__RYQ_NAV3=1;
+  var _top=window.topLayer;
   try{
     window.bkPush=function(){};
-    window.topLayer=function(){return null};
     var _toast=window.toast;
     if(typeof _toast==='function'){
-      window.toast=function(m){try{if(String(m).indexOf('رجوع')>=0)return}catch(e){}return _toast.apply(this,arguments)};
+      window.toast=function(m){try{if(String(m).indexOf('رجوع تاني')>=0)return}catch(e){}return _toast.apply(this,arguments)};
     }
   }catch(e){}
-  function ovs(){var a=[],o,i;try{o=document.querySelectorAll('.ov,#cxov')}catch(e){return a}
+  function ovs(){var a=[],o,i;try{o=document.querySelectorAll('.ov,#cxov,#qov')}catch(e){return a}
     for(i=0;i<o.length;i++){var sd=o[i].style.display;if(sd&&sd!=='none')a.push(o[i])}return a}
-  function edOpen(){try{var e=document.getElementById('ed');return !!(e&&e.style.display&&e.style.display!=='none')}catch(x){return false}}
-  function snap(){
-    var o={};
-    try{
-      o.t=tab;o.s=sub||null;o.h=HAB||null;
-      o.v=(typeof VD!=='undefined'?VD:0);
-      o.w=whenSel||null;
-      o.ws=(typeof wsub!=='undefined'&&wsub)?wsub:null;
-      o.p=(typeof plSel!=='undefined'&&plSel)?plSel:null;
-      o.o=ovs().length;
-      o.e=edOpen()?1:0;
-      o.sum=(typeof SUM!=='undefined'&&SUM)?1:0;
-      o.rep=(typeof REP!=='undefined'&&REP)?1:0;
-      o.ev=(typeof EV!=='undefined'&&EV)?1:0;
-      o.al=(typeof ALLOpen!=='undefined'&&ALLOpen)?1:0;
-      o.dt=(typeof DTSW!=='undefined'&&DTSW)?1:0;
-      o.g=(window.IST&&IST.sub)?IST.sub:null;
-    }catch(e){}
-    return o;
-  }
-  function j(o){return JSON.stringify(o)}
-  function isHome(s){return s.t==='home'&&!s.s&&!s.h&&!s.o}
-  var STK=[],cur=snap(),SKIP=0,SENT=0,born=Date.now();
-  function sync(){
-    if(SKIP){cur=snap();return}
-    if(Date.now()-born<1200){cur=snap();return}
-    var s=snap();
-    if(j(s)===j(cur))return;
-    var was=cur;cur=s;
-    if(isHome(s)){
-      STK.length=0;
-      if(SENT){SENT=0;SKIP=1;try{history.back()}catch(e){SKIP=0}}
-      return;
-    }
-    STK.push(was);
-    if(!SENT){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}}
-  }
-  function closeOv(){
+  function closeOneOv(){
     var a=ovs();
     for(var i=a.length-1;i>=0;i--){
       var x=a[i],b=null;
-      try{b=x.querySelector('[id$="-x"],.qx')}catch(e){}
-      if(b){try{b.click()}catch(e){x.style.display='none'}}else{x.style.display='none'}
-      return;
+      try{b=x.querySelector('[id$="-x"],.qx,#qcl')}catch(e){}
+      if(b){try{b.click();return true}catch(e){}}
+      x.style.display='none';return true;
     }
+    return false;
   }
-  function apply(st){
-    try{
-      if(!st.o){var _g=0;while(ovs().length&&_g++<4)closeOv()}
-      if(typeof whEd!=='undefined'&&whEd)whEd=null;
-      tab=st.t||'home';sub=st.s||null;HAB=st.h||null;
-      if(typeof VD!=='undefined')VD=st.v||0;
-      if(st.w)whenSel=st.w;
-      if(typeof wsub!=='undefined')wsub=st.ws||null;
-      if(typeof plSel!=='undefined')plSel=st.p||null;
-      if(typeof SUM!=='undefined')SUM=!!st.sum;
-      if(typeof REP!=='undefined')REP=!!st.rep;
-      if(typeof EV!=='undefined')EV=st.ev?1:0;
-      if(typeof ALLOpen!=='undefined')ALLOpen=!!st.al;
-      if(typeof DTSW!=='undefined')DTSW=st.dt?1:0;
-      if(window.IST)IST.sub=st.g||'hub';
-      render();
-    }catch(e){}
+  /* طبقة واحدة للقفل: شيت العادة، أو نافذة مفتوحة، أو شاشة جوه أهدافي، أو شاشة جوه الشغل */
+  function closer(){
+    try{ if(window.IST&&IST.sub&&IST.sub!=='hub'){return function(){IST.sub='hub';istRender()}} }catch(e){}
+    if(ovs().length)return closeOneOv;
+    try{ if(typeof whEd!=='undefined'&&whEd)return function(){whEd=null;whDraw()} }catch(e){}
+    try{ if(typeof SUM!=='undefined'&&SUM)return function(){SUM=false;render()} }catch(e){}
+    try{ if(typeof EV!=='undefined'&&EV)return function(){EV=0;render()} }catch(e){}
+    try{ if(typeof REP!=='undefined'&&REP)return function(){REP=false;render()} }catch(e){}
+    try{ if(typeof HAB!=='undefined'&&HAB)return function(){HAB=null;render()} }catch(e){}
+    try{ if(typeof ALLOpen!=='undefined'&&ALLOpen)return function(){ALLOpen=false;render()} }catch(e){}
+    try{ if(typeof DTSW!=='undefined'&&DTSW)return function(){DTSW=0;render()} }catch(e){}
+    try{ if(typeof sub!=='undefined'&&sub)return function(){sub=null;render()} }catch(e){}
+    try{ if(typeof tab!=='undefined'&&tab==='work'&&wsub)return function(){wsub=wUp(wsub);render()} }catch(e){}
+    try{ if(typeof tab!=='undefined'&&(tab==='track'||tab==='bad'||tab==='chart'))return function(){tab='hab';render()} }catch(e){}
+    try{ if(typeof tab!=='undefined'&&tab==='when'&&whenMode==='place'&&plSel)return function(){plSel=null;render()} }catch(e){}
+    try{ if(typeof tab!=='undefined'&&tab==='when'&&whenSel!==dKey(0))return function(){whenSel=dKey(0);render()} }catch(e){}
+    try{ if(typeof tab!=='undefined'&&tab!=='home')return function(){tab='home';sub=null;HAB=null;render()} }catch(e){}
+    if(typeof _top==='function'){try{return _top()}catch(e){}}
+    return null;
   }
-  window.addEventListener('popstate',function(e){
+  var SENT=0,SKIP=0,born=Date.now();
+  function deeper(){try{return !!closer()}catch(e){return false}}
+  function sync(){
+    if(SKIP){return}
+    if(Date.now()-born<1400)return;
+    if(deeper()){if(!SENT){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}}}
+    else if(SENT){SENT=0;SKIP=1;try{history.back()}catch(e){SKIP=0}}
+  }
+  window.addEventListener('popstate',function(){
     try{BK.last=0}catch(_){}
-    if(SKIP>0){SKIP--;cur=snap();return}
-    var st=STK.pop();
-    if(!st){SENT=0;cur=snap();return}
-    if(edOpen()&&st.e!==1){
-      try{
-        if(!confirm('في تعديلات مش متسجلة. تحب تسيبها وترجع؟')){
-          STK.push(st);
-          if(!SENT){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}}
-          return;
-        }
-      }catch(x){}
-    }
+    if(SKIP>0){SKIP--;return}
+    if(!deeper()){SENT=0;return}
+    var f=null;try{f=closer()}catch(e){}
     SENT=0;
-    SKIP=1;apply(st);cur=st;
-    setTimeout(function(){
-      SKIP=0;cur=snap();
-      if(STK.length){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}}
-    },30);
+    if(f){try{f()}catch(e){}}
+    setTimeout(function(){ if(deeper()&&!SENT){SENT=1;try{history.pushState({ryq:1},'')}catch(e){SENT=0}} },30);
   });
   var _r=window.render;
   if(typeof _r==='function'){
@@ -753,150 +715,4 @@
     });
     mo.observe(document.body,{attributes:true,childList:true,subtree:true,attributeFilter:['style','class']});
   }catch(e){}
-})();
-
-/* ===== الإيجار: ٣ بنود + نصيب كل ساكن =====
-   الأرقام قابلة للتعديل من الشاشة (الإيجار بيزيد تقريبًا كل مارس)،
-   والأسماء بيكتبها هو مرة واحدة وبتتخزن على جهازه هو بس — مفيش أي اسم في الكود. */
-(function(){
-  if(window.__RYQ_RENT)return;window.__RYQ_RENT=1;
-  function R(){
-    var o=wGet('cfg|wk|rent',null)||{};
-    var mt=o.mates||[{n:'',a:0},{n:'',a:0}];
-    if(!mt.length)mt=[{n:'',a:0},{n:'',a:0}];
-    while(mt.length<2)mt.push({n:'',a:0});
-    return {m:(o.m==null?5600:o.m),s:(o.s==null?400:o.s),g:(o.g==null?200:o.g),mates:mt};
-  }
-  function RS(o){wPut('cfg|wk|rent',o)}
-  function RP(ym){var o=wGet('cfg|wk|rentp|'+ym,null)||{};var p=o.p||[0,0];while(p.length<2)p.push(0);return {p:p}}
-  function RPS(ym,v){wPut('cfg|wk|rentp|'+ym,v)}
-  function nm(m,i){return (m.n&&String(m.n).trim())||('ساكن '+(i===0?'١':'٢'))}
-  function rentHTML(ym){
-    var r=R(),p=RP(ym),tot=r.m+r.s+r.g,paid=(+p.p[0]||0)+(+p.p[1]||0),left=Math.round((tot-paid)*100)/100;
-    var h='<div class="sec" style="display:flex;justify-content:space-between;align-items:center"><b>🏠 الإيجار</b>'
-      +'<button class="back" style="background:#EFEBFC;color:#4B3F9E" data-rent="set">تعديل</button></div>';
-    h+='<div class="qc" style="padding:12px">';
-    h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><b style="font-size:15px">إجمالي الشهر</b><b style="font-size:20px">'+wF(tot)+' ج</b></div>';
-    [['الإيجار',r.m],['صيانة العمارة',r.s],['حارس العمارة',r.g]].forEach(function(x){
-      h+='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F3F1F9;font-size:14px"><span style="color:#5A5575">'+x[0]+'</span><b>'+wF(x[1])+' ج</b></div>';
-    });
-    h+='<div style="margin:12px 0 6px;font-weight:800;font-size:14px">دفعوا معايا</div>';
-    [0,1].forEach(function(i){
-      var a=+p.p[i]||0;
-      h+='<div style="display:flex;gap:8px;align-items:center;padding:6px 0">'
-        +'<button class="wrow" style="flex:1;background:#F1EFF8;color:#3A3552;padding:9px 10px" data-rent="nm'+i+'"><span>'+esc(nm(r.mates[i],i))+'</span><b style="font-size:12px;color:#8C88A3">'+(r.mates[i].n?'تعديل الاسم':'اكتب الاسم')+'</b></button>'
-        +'<button class="wrow" style="min-width:110px;background:'+(a?'#DDF0D2':'#FFF0C4')+';color:'+(a?'#1F5E3C':'#8A3B12')+'" data-rent="p'+i+'"><span>'+wF(a)+' ج</span></button>'
-        +'</div>';
-    });
-    h+='<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #E7E4F2"><b>الباقي عليك</b><b style="font-size:18px;color:'+(left>0?'#8A2B2B':'#1F5E3C')+'">'+wF(left)+' ج</b></div>';
-    h+='<div class="hint" style="margin-top:6px">الإيجار بيتغيّر مرة في السنة تقريبًا (مارس). دوس «تعديل» وغيّر الرقم، والأسماء بتتخزن على موبايلك بس.</div>';
-    h+='</div>';
-    return h;
-  }
-  window.__rentHTML=rentHTML;
-  var _ve=window.vExpHome;
-  if(typeof _ve==='function'){
-    window.vExpHome=function(ym){
-      var h=_ve.apply(this,arguments);
-      try{ if(h.indexOf('data-rent="set"')<0) h=h.replace('🧾 المصروفات',rentHTML(ym)+'🧾 المصروفات') }catch(e){}
-      return h;
-    };
-  }
-  document.addEventListener('click',function(e){
-    var t=e.target;
-    while(t&&t!==document.body){
-      if(t.getAttribute&&t.getAttribute('data-rent')){
-        var k=t.getAttribute('data-rent'),r=R(),ym=wMon();
-        if(k==='set'){
-          wkOpen('الإيجار الشهري',[
-            {l:'الإيجار (جنيه)',t:'number',v:r.m},
-            {l:'صيانة العمارة',t:'number',v:r.s},
-            {l:'حارس العمارة',t:'number',v:r.g}
-          ],function(v){
-            var m=wNum(v[0]),s=wNum(v[1]),g=wNum(v[2]);
-            if(!m){toast('اكتب مبلغ الإيجار');return false}
-            r.m=r2(m);r.s=r2(s||0);r.g=r2(g||0);RS(r);render();
-          },null,'المجموع بيتحسب لوحده: الإيجار + الصيانة + الحارس.');
-        }else if(k==='nm0'||k==='nm1'){
-          var i=k==='nm0'?0:1;
-          wkOpen('اسم الساكن',[{l:'الاسم',t:'text',v:r.mates[i].n||'',p:'اكتب الاسم'}],function(v){
-            r.mates[i].n=String(v[0]||'').trim();RS(r);render();
-          },null,'الاسم بيتخزن على موبايلك انت بس، ومش بيتبعت في أي كود.');
-        }else if(k==='p0'||k==='p1'){
-          var j=k==='p0'?0:1,p=RP(ym);
-          wkOpen('اللي دفعه '+nm(r.mates[j],j),[{l:'المبلغ (جنيه)',t:'number',v:(+p.p[j]||0)||''}],function(v){
-            var a=wNum(v[0]);p.p[j]=a?r2(a):0;RPS(ym,p);render();
-          },null,'بيتسجل في شهر '+wMName(ym)+' وبيتخصم من اللي عليك.');
-        }
-        e.preventDefault();e.stopImmediatePropagation();return;
-      }
-      t=t.parentNode;
-    }
-  },true);
-})();
-
-/* ===== أهدافي: مركز بأبواب =====
-   أول باب على اليمين: مليون استغفار. الرقم اللي وصله مش بيتلمس، اللي بيتغير الهدف بس. */
-(function(){
-  if(window.__RYQ_GOALS)return;window.__RYQ_GOALS=1;
-  function TG(){var g=Number(IST.goal||0);return g>0?g:1000000}
-  window.__istGoal=TG;
-  var _ic=window.istCard;
-  if(typeof _ic==='function'){
-    window.istCard=function(){
-      var h=_ic.apply(this,arguments)||'';
-      var tot=istSum(IST.days),tg=TG(),p=Math.min(100,Math.round(tot/tg*100)),left=Math.max(0,tg-tot);
-      var card='<div class="gcard" style="padding:14px 14px 12px">'
-        +'<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">🎯 الهدف: '+istAr(tg)+'</b><span style="font-size:12.5px;color:#8C88A3">'+istAr(p)+'٪</span></div>'
-        +'<div class="gbar" style="margin:9px 0 8px"><i style="width:'+p+'%"></i></div>'
-        +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#7A6A4A;font-weight:700"><span>فاضل '+istAr(left)+'</span>'
-        +'<button class="back" style="background:#F1EFF8;color:#3A3552" data-ist="goal">تعديل الهدف</button></div></div>';
-      return card+h;
-    };
-  }
-  var _ia=window.istAct;
-  window.istAct=function(a){
-    if(a==='hub'){IST.sub='hub';istRender();return}
-    if(a==='qanet'){
-      try{
-        if(window.__qanetOpen)window.__qanetOpen();
-        else{var b=document.getElementById('qopen');if(b)b.click();else toast('قانت مش متاح دلوقتي')}
-      }catch(e){}
-      return;
-    }
-    if(a==='goal'){
-      wkOpen('هدف الاستغفار',[{l:'الهدف (استغفار)',t:'number',v:TG()}],function(v){
-        var g=wNum(v[0]);if(!g){toast('اكتب رقم الهدف');return false}
-        IST.goal=Math.round(g);istSave();istRender();
-      },null,'الرقم اللي وصلته مش بيتغير خالص — الهدف بس هو اللي بيتغير.');
-      return;
-    }
-    return _ia.apply(this,arguments);
-  };
-  function tile(sub,ic,t,s,bg,fg){
-    return '<button data-ist="sub:'+sub+'" style="background:'+bg+';color:'+fg+'"><span style="display:block;font-size:26px;line-height:1.2">'+ic+'</span>'
-      +'<b style="display:block;font-size:15px;margin-top:2px">'+t+'</b>'
-      +'<small style="display:block;font-size:12px;font-weight:600;opacity:.7;margin-top:4px">'+s+'</small></button>';
-  }
-  var GENTER=0;
-  window.vGoals=function(){
-    if(!GENTER){GENTER=1;IST.sub='hub'}
-    if(!IST.sub)IST.sub='hub';
-    if(IST.sub==='ctr')istPull(0);
-    var h='<div class="glt">🎯 أهدافي</div>';
-    if(IST.sub==='hub'){
-      var tot=istSum(IST.days),tg=TG();
-      h+='<div class="hmg">';
-      h+=tile('ctr','🕌','مليون استغفار',istAr(tot)+' من '+istAr(tg),'#D8F1DF','#1F5E3C');
-      h+=tile('qanet','📿','قانت','سجل قيام الليل','#E7F3E9','#052b14');
-      h+=tile('log','📅','سجل الاستغفار','يوم بيوم','#E7E1FF','#4B3F9E');
-      h+=tile('q','🧭','خطتي','برنامجك الشخصي','#FFF1BF','#7C4A03');
-      h+='</div>';
-      h+='<div class="hint" style="text-align:center">دوس على أي باب، وزرار الرجوع في الموبايل بيرجعك هنا.</div>';
-      return h;
-    }
-    h+='<button class="back" data-ist="hub" style="margin:0 0 10px;background:#F1EFF8;color:#3A3552">‹ رجوع للأهداف</button>';
-    h+=IST.sub==='log'?istLog():(IST.sub==='q'?vQ():istCard());
-    return h;
-  };
 })();
