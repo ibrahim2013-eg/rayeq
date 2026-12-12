@@ -374,7 +374,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
 <script>try{var _l=JSON.parse(localStorage.getItem('brain.lock')||'null');if(_l&&_l.on)document.documentElement.classList.add('lk')}catch(e){}</script>
 <div id="app">
   <div id="top">
-    <div id="hd"><span style="display:flex;align-items:center;gap:8px"><button id="homeb" aria-label="الرئيسية">🏠</button><b id="dt"></b></span><span><button id="rfsh" aria-label="تحديث البيانات" title="تحديث">🔄</button><button id="swu" aria-label="تحديث النسخة" title="تحديث النسخة">⬆️</button><button id="eidb" aria-label="رسائل العيد" style="display:none;background:#FDE1F0;color:#8A1F5C">🎉 العيد</button><button id="xlh" aria-label="تصدير إكسيل">📤 إكسيل</button><span id="done"></span><span id="sync"></span></span></div>
+    <div id="hd"><span style="display:flex;align-items:center;gap:8px"><button id="homeb" aria-label="الرئيسية">🏠</button><b id="dt"></b></span><span><button id="rfsh" aria-label="تحديث البيانات" title="تحديث">🔄</button><button id="swu" aria-label="تحديث النسخة" title="تحديث النسخة">⬆️</button><button id="eidb" aria-label="رسائل العيد" style="display:none;background:#FDE1F0;color:#8A1F5C">🎉 العيد</button><button id="xlh" aria-label="تصدير إكسيل">📤 تصدير</button><span id="done"></span><span id="sync"></span></span></div>
     <div id="offb"></div>
     <div id="cap"><textarea id="in" placeholder="إضافة بند جديد" rows="1"></textarea><button id="go">إضافة</button></div>
   </div>
@@ -483,7 +483,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
   <button class="back" id="t-x" style="width:100%;margin-top:10px;padding:12px">وقّف</button>
 </div></div>
 
-<script src="app-load.js?v=34" defer></script>
+<script src="app-load.js?v=35" defer></script>
 <script>
 window.XL=(function(){
 var CT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
