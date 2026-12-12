@@ -1,7 +1,7 @@
 /* بيحمّل كود رايق من جزئين وبيشغّله كملف واحد، عشان الترتيب يفضل زي الأصل بالظبط.
    الشبكة الأول ورقم نسخة في اللينك: أي نشر جديد بيوصل على طول، والكاش بديل لو النت قطع. */
 (function(){
-  var VER='38';
+  var VER='39';
   var TIMEOUT=6000;
   function withTimeout(p,ms,label){
     return new Promise(function(res,rej){
