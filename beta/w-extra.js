@@ -664,7 +664,7 @@
     var a=ovs();
     for(var i=a.length-1;i>=0;i--){
       var x=a[i],b=null;
-      try{b=x.querySelector('[id$="-x"],.qx,#qcl')}catch(e){}
+      try{b=x.querySelector('#qcl')||x.querySelector('[id$="-x"]')}catch(e){}
       if(b){try{b.click();return true}catch(e){}}
       try{x.classList.remove('on')}catch(e){}
       x.style.display='none';return true;
