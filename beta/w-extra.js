@@ -785,3 +785,146 @@
     };
   }
 })();
+
+/* ===== الإيجار: ٣ بنود + نصيب كل ساكن ===== */
+(function(){
+  if(window.__RYQ_RENT)return;window.__RYQ_RENT=1;
+  function R(){
+    var o=wGet('cfg|wk|rent',null)||{};
+    var mt=o.mates||[{n:'',a:0},{n:'',a:0}];
+    if(!mt.length)mt=[{n:'',a:0},{n:'',a:0}];
+    while(mt.length<2)mt.push({n:'',a:0});
+    return {m:(o.m==null?5600:o.m),s:(o.s==null?400:o.s),g:(o.g==null?200:o.g),mates:mt};
+  }
+  function RS(o){wPut('cfg|wk|rent',o)}
+  function RP(ym){var o=wGet('cfg|wk|rentp|'+ym,null)||{};var p=o.p||[0,0];while(p.length<2)p.push(0);return {p:p}}
+  function RPS(ym,v){wPut('cfg|wk|rentp|'+ym,v)}
+  function nm(m,i){return (m.n&&String(m.n).trim())||('ساكن '+(i===0?'١':'٢'))}
+  function rentHTML(ym){
+    var r=R(),p=RP(ym),tot=r.m+r.s+r.g,paid=(+p.p[0]||0)+(+p.p[1]||0),left=Math.round((tot-paid)*100)/100;
+    var h='<div class="sec" style="display:flex;justify-content:space-between;align-items:center"><b>🏠 الإيجار</b>'
+      +'<button class="back" style="background:#EFEBFC;color:#4B3F9E" data-rent="set">تعديل</button></div>';
+    h+='<div class="qc" style="padding:12px">';
+    h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><b style="font-size:15px">إجمالي الشهر</b><b style="font-size:20px">'+wF(tot)+' ج</b></div>';
+    [['الإيجار',r.m],['صيانة العمارة',r.s],['حارس العمارة',r.g]].forEach(function(x){
+      h+='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F3F1F9;font-size:14px"><span style="color:#5A5575">'+x[0]+'</span><b>'+wF(x[1])+' ج</b></div>';
+    });
+    h+='<div style="margin:12px 0 6px;font-weight:800;font-size:14px">دفعوا معايا</div>';
+    [0,1].forEach(function(i){
+      var a=+p.p[i]||0;
+      h+='<div style="display:flex;gap:8px;align-items:center;padding:6px 0">'
+        +'<button class="wrow" style="flex:1;background:#F1EFF8;color:#3A3552;padding:9px 10px" data-rent="nm'+i+'"><span>'+esc(nm(r.mates[i],i))+'</span><b style="font-size:12px;color:#8C88A3">'+(r.mates[i].n?'تعديل الاسم':'اكتب الاسم')+'</b></button>'
+        +'<button class="wrow" style="min-width:110px;background:'+(a?'#DDF0D2':'#FFF0C4')+';color:'+(a?'#1F5E3C':'#8A3B12')+'" data-rent="p'+i+'"><span>'+wF(a)+' ج</span></button>'
+        +'</div>';
+    });
+    h+='<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #E7E4F2"><b>الباقي عليك</b><b style="font-size:18px;color:'+(left>0?'#8A2B2B':'#1F5E3C')+'">'+wF(left)+' ج</b></div>';
+    h+='<div class="hint" style="margin-top:6px">الإيجار بيتغيّر مرة في السنة تقريبًا (مارس). دوس «تعديل» وغيّر الرقم، والأسماء بتتخزن على موبايلك بس.</div>';
+    h+='</div>';
+    return h;
+  }
+  window.__rentHTML=rentHTML;
+  var _ve=window.vExpHome;
+  if(typeof _ve==='function'){
+    window.vExpHome=function(ym){
+      var h=_ve.apply(this,arguments);
+      try{ if(String(h).indexOf('data-rent="set"')<0) h=String(h).replace('🧾 المصروفات',rentHTML(ym)+'🧾 المصروفات') }catch(e){}
+      return h;
+    };
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    while(t&&t!==document.body){
+      if(t.getAttribute&&t.getAttribute('data-rent')){
+        var k=t.getAttribute('data-rent'),r=R(),ym=wMon();
+        if(k==='set'){
+          wkOpen('الإيجار الشهري',[
+            {l:'الإيجار (جنيه)',t:'number',v:r.m},
+            {l:'صيانة العمارة',t:'number',v:r.s},
+            {l:'حارس العمارة',t:'number',v:r.g}
+          ],function(v){
+            var m=wNum(v[0]),s=wNum(v[1]),g=wNum(v[2]);
+            if(!m){toast('اكتب مبلغ الإيجار');return false}
+            r.m=r2(m);r.s=r2(s||0);r.g=r2(g||0);RS(r);render();
+          },null,'المجموع بيتحسب لوحده: الإيجار + الصيانة + الحارس.');
+        }else if(k==='nm0'||k==='nm1'){
+          var i=k==='nm0'?0:1;
+          wkOpen('اسم الساكن',[{l:'الاسم',t:'text',v:r.mates[i].n||'',p:'اكتب الاسم'}],function(v){
+            r.mates[i].n=String(v[0]||'').trim();RS(r);render();
+          },null,'الاسم بيتخزن على موبايلك انت بس، ومش بيتبعت في أي كود.');
+        }else if(k==='p0'||k==='p1'){
+          var j=k==='p0'?0:1,p=RP(ym);
+          wkOpen('اللي دفعه '+nm(r.mates[j],j),[{l:'المبلغ (جنيه)',t:'number',v:(+p.p[j]||0)||''}],function(v){
+            var a=wNum(v[0]);p.p[j]=a?r2(a):0;RPS(ym,p);render();
+          },null,'بيتسجل في شهر '+wMName(ym)+' وبيتخصم من اللي عليك.');
+        }
+        e.preventDefault();e.stopImmediatePropagation();return;
+      }
+      t=t.parentNode;
+    }
+  },true);
+})();
+
+/* ===== أهدافي: مركز بأبواب ===== */
+(function(){
+  if(window.__RYQ_GOALS)return;window.__RYQ_GOALS=1;
+  function TG(){var g=Number(IST.goal||0);return g>0?g:1000000}
+  window.__istGoal=TG;
+  var _ic=window.istCard;
+  if(typeof _ic==='function'){
+    window.istCard=function(){
+      var h=_ic.apply(this,arguments)||'';
+      var tot=istSum(IST.days),tg=TG(),p=Math.min(100,Math.round(tot/tg*100)),left=Math.max(0,tg-tot);
+      var card='<div class="gcard" style="padding:14px 14px 12px">'
+        +'<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">🎯 الهدف: '+istAr(tg)+'</b><span style="font-size:12.5px;color:#8C88A3">'+istAr(p)+'٪</span></div>'
+        +'<div class="gbar" style="margin:9px 0 8px"><i style="width:'+p+'%"></i></div>'
+        +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#7A6A4A;font-weight:700"><span>فاضل '+istAr(left)+'</span>'
+        +'<button class="back" style="background:#F1EFF8;color:#3A3552" data-ist="goal">تعديل الهدف</button></div></div>';
+      return card+h;
+    };
+  }
+  var _ia=window.istAct;
+  window.istAct=function(a){
+    if(a==='hub'){IST.sub='hub';istRender();return}
+    if(a==='qanet'){
+      try{
+        if(window.__qanetOpen)window.__qanetOpen();
+        else{var b=document.getElementById('qopen');if(b)b.click();else toast('قانت مش متاح دلوقتي')}
+      }catch(e){}
+      return;
+    }
+    if(a==='goal'){
+      wkOpen('هدف الاستغفار',[{l:'الهدف (استغفار)',t:'number',v:TG()}],function(v){
+        var g=wNum(v[0]);if(!g){toast('اكتب رقم الهدف');return false}
+        IST.goal=Math.round(g);istSave();istRender();
+      },null,'الرقم اللي وصلته مش بيتغير خالص — الهدف بس هو اللي بيتغير.');
+      return;
+    }
+    return _ia.apply(this,arguments);
+  };
+  function tile(sub,ic,t,s,bg,fg){
+    return '<button data-ist="sub:'+sub+'" style="background:'+bg+';color:'+fg+'"><span style="display:block;font-size:26px;line-height:1.2">'+ic+'</span>'
+      +'<b style="display:block;font-size:15px;margin-top:2px">'+t+'</b>'
+      +'<small style="display:block;font-size:12px;font-weight:600;opacity:.7;margin-top:4px">'+s+'</small></button>';
+  }
+  var GENTER=0;
+  window.vGoals=function(){
+    if(!GENTER){GENTER=1;IST.sub='hub'}
+    if(!IST.sub)IST.sub='hub';
+    if(IST.sub==='ctr')istPull(0);
+    var h='<div class="glt">🎯 أهدافي</div>';
+    if(IST.sub==='hub'){
+      var tot=istSum(IST.days),tg=TG();
+      h+='<div class="hmg">';
+      h+=tile('ctr','🕌','مليون استغفار',istAr(tot)+' من '+istAr(tg),'#D8F1DF','#1F5E3C');
+      h+=tile('qanet','📿','قانت','سجل قيام الليل','#E7F3E9','#052b14');
+      h+=tile('log','📅','سجل الاستغفار','يوم بيوم','#E7E1FF','#4B3F9E');
+      h+=tile('q','🧭','خطتي','برنامجك الشخصي','#FFF1BF','#7C4A03');
+      h+='</div>';
+      h+='<div class="hint" style="text-align:center">دوس على أي باب، وزرار الرجوع في الموبايل بيرجعك هنا.</div>';
+      return h;
+    }
+    h+='<button class="back" data-ist="hub" style="margin:0 0 10px;background:#F1EFF8;color:#3A3552">‹ رجوع للأهداف</button>';
+    h+=IST.sub==='log'?istLog():(IST.sub==='q'?vQ():istCard());
+    return h;
+  };
+})();
