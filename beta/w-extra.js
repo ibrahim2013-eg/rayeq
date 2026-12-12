@@ -887,8 +887,12 @@
     if(a==='hub'){IST.sub='hub';istRender();return}
     if(a==='qanet'){
       try{
-        if(window.__qanetOpen)window.__qanetOpen();
-        else{var b=document.getElementById('qopen');if(b)b.click();else toast('قانت مش متاح دلوقتي')}
+        tab='hab';render();
+        setTimeout(function(){
+          var b=document.getElementById('qopen');
+          if(b)b.click();
+          else if(window.__qanetOpen)window.__qanetOpen();
+        },60);
       }catch(e){}
       return;
     }
