@@ -716,3 +716,28 @@
     mo.observe(document.body,{attributes:true,childList:true,subtree:true,attributeFilter:['style','class']});
   }catch(e){}
 })();
+
+/* ===== السنة في كل تاريخ =====
+   كل الشاشات بتستخدم dLabel، فبنضيف السنة مرة واحدة هنا، وكمان سجل الاستغفار
+   اللي كان بيطبع التاريخ خام (٢٠٢٦-١٢-١١) بقى «١١ ديسمبر ٢٠٢٦». */
+(function(){
+  if(window.__RYQ_YEAR)return;window.__RYQ_YEAR=1;
+  var _dl=window.dLabel;
+  if(typeof _dl==='function'){
+    window.dLabel=function(ds){
+      try{
+        var p=String(ds).split('-');
+        if(p.length<3||!p[0]||!p[1]||!p[2])return _dl(ds);
+        return ar(parseInt(p[2],10))+' '+MON[parseInt(p[1],10)-1]+' '+ar(parseInt(p[0],10));
+      }catch(e){return _dl(ds)}
+    };
+  }
+  var _il=window.istLog;
+  if(typeof _il==='function'){
+    window.istLog=function(){
+      var h=_il.apply(this,arguments);
+      try{h=String(h).replace(/(\d{4})-(\d{2})-(\d{2})/g,function(m){return window.dLabel(m)})}catch(e){}
+      return h;
+    };
+  }
+})();
