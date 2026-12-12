@@ -657,7 +657,7 @@
       window.toast=function(m){try{if(String(m).indexOf('رجوع تاني')>=0)return}catch(e){}return _toast.apply(this,arguments)};
     }
   }catch(e){}
-  function ovs(){var a=[],o,i;try{o=document.querySelectorAll('.ov,#cxov,#qov')}catch(e){return a}
+  function ovs(){var a=[],o,i;try{o=document.querySelectorAll('.ov,#cxov,#qov,#qn')}catch(e){return a}
     for(i=0;i<o.length;i++){var sd=o[i].style.display,on=o[i].classList&&o[i].classList.contains('on');
       if((sd&&sd!=='none')||on)a.push(o[i])}return a}
   function closeOneOv(){
