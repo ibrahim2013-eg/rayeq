@@ -328,17 +328,49 @@
     if(q.a==null){qAskAmt(q,function(){qRecord(q)});return}
     qRecord(q);
   }
-  /* زرارين أوبر — أول حاجة في المصروفات */
-  (function seedUber(){
+  /* البنود السريعة اللي إبراهيم وافق عليها: دوسة واحدة تسجل المصروف */
+  (function seedQuick(){
     try{
       var st=wSet(),qi=(st.qi||[]).slice(),ch=false;
-      [['uber_car','أوبر عربية',22,999],['uber_sco','أوبر اسكوتر',null,998]].forEach(function(u){
+      var DEF=[
+        ['mic_zh','ميكروباص الزهراء – الحي العاشر',8,'tr',1001],
+        ['uber_car','أوبر',45,'tr',1000],
+        ['food_work','أكل في الشغل',40,'fd',999],
+        ['supp_300','مكملات',300,'sp',998]
+      ];
+      DEF.forEach(function(u){
         var f=null;qi.forEach(function(q){if(q.id===u[0])f=q});
-        if(!f){qi.unshift({id:u[0],n:u[1],c:'tr',a:u[2],u:u[3],t:Date.now(),pin:1});ch=true}
-        else if(!f.pin||f.c!=='tr'){f.pin=1;f.c='tr';ch=true}
+        if(!f){qi.unshift({id:u[0],n:u[1],c:u[3],a:u[2],u:u[4],t:Date.now(),pin:1});ch=true}
+        else{
+          if(!f.pin){f.pin=1;ch=true}
+          if(f.c!==u[3]){f.c=u[3];ch=true}
+          if(f.a==null||f.a===22||f.a===0){if(f.a!==u[2]){f.a=u[2];ch=true}}
+        }
       });
       if(ch){st.qi=qi;wSetPut(st)}
     }catch(e){}
+  })();
+  /* سطرين المصروف الحقيقيين من دفتر النقدية القديم، بتاريخهم الصح */
+  (function seedLedgerExp(){
+    setTimeout(function(){try{
+      var FL='rayeq_seed_led1';
+      if(localStorage.getItem(FL))return;
+      var rows=[
+        ['2026-05','sd_gd1','حولت لغادة — أكل واحتياطي',2000,'2026-05-20'],
+        ['2026-06','sd_gd2','حولت لغادة — تحويش اللاب',2000,'2026-06-18']
+      ];
+      var ch=0;
+      rows.forEach(function(x){
+        var arr=(wExp(x[0])||[]).slice(),has=0;
+        arr.forEach(function(e){if(e&&e.id===x[1])has=1});
+        if(!has){arr.push({id:x[1],c:'gd',n:x[2],a:x[3],d:x[4],k:0});wExpPut(x[0],arr);ch++}
+      });
+      var st=wSet(),cs=(st.cats||[]).slice(),hasC=0;
+      cs.forEach(function(c){if(c&&c.id==='gd')hasC=1});
+      if(!hasC){cs.push({id:'gd',e:'💸',n:'تحويلات'});st.cats=cs;wSetPut(st)}
+      localStorage.setItem(FL,'1');
+      if(ch)setTimeout(function(){try{render()}catch(e){}},400);
+    }catch(e){}},900);
   })();
   function qTop(){
     var it=qSorted(),h='';
