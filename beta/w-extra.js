@@ -651,19 +651,22 @@
   var _top=window.topLayer;
   try{
     window.bkPush=function(){};
+    window.topLayer=function(){return null};
     var _toast=window.toast;
     if(typeof _toast==='function'){
       window.toast=function(m){try{if(String(m).indexOf('رجوع تاني')>=0)return}catch(e){}return _toast.apply(this,arguments)};
     }
   }catch(e){}
   function ovs(){var a=[],o,i;try{o=document.querySelectorAll('.ov,#cxov,#qov')}catch(e){return a}
-    for(i=0;i<o.length;i++){var sd=o[i].style.display;if(sd&&sd!=='none')a.push(o[i])}return a}
+    for(i=0;i<o.length;i++){var sd=o[i].style.display,on=o[i].classList&&o[i].classList.contains('on');
+      if((sd&&sd!=='none')||on)a.push(o[i])}return a}
   function closeOneOv(){
     var a=ovs();
     for(var i=a.length-1;i>=0;i--){
       var x=a[i],b=null;
       try{b=x.querySelector('[id$="-x"],.qx,#qcl')}catch(e){}
       if(b){try{b.click();return true}catch(e){}}
+      try{x.classList.remove('on')}catch(e){}
       x.style.display='none';return true;
     }
     return false;
@@ -671,6 +674,7 @@
   /* طبقة واحدة للقفل: شيت العادة، أو نافذة مفتوحة، أو شاشة جوه أهدافي، أو شاشة جوه الشغل */
   function closer(){
     try{ if(window.IST&&IST.sub&&IST.sub!=='hub'){return function(){IST.sub='hub';istRender()}} }catch(e){}
+    try{ if(typeof tab!=='undefined'&&tab==='exp'){ if(wsub&&wsub!=='exp')return function(){wsub='exp';render()}; return function(){tab='home';wsub=null;render()} } }catch(e){}
     if(ovs().length)return closeOneOv;
     try{ if(typeof whEd!=='undefined'&&whEd)return function(){whEd=null;whDraw()} }catch(e){}
     try{ if(typeof SUM!=='undefined'&&SUM)return function(){SUM=false;render()} }catch(e){}
@@ -737,6 +741,46 @@
     window.istLog=function(){
       var h=_il.apply(this,arguments);
       try{h=String(h).replace(/(\d{4})-(\d{2})-(\d{2})/g,function(m){return window.dLabel(m)})}catch(e){}
+      return h;
+    };
+  }
+})();
+
+/* ===== تاب «المصروفات» لوحده =====
+   بقى شاشة مستقلة في الشريط والرئيسية، واتشال من شاشة الشغل،
+   ودفتر النقدية اتشال خلاص، والمصروفات بتتخصم من الدخل في تاب الدخل. */
+(function(){
+  if(window.__RYQ_EXPTAB)return;window.__RYQ_EXPTAB=1;
+  window.vExpTab=function(){
+    var ym=wMon();
+    try{
+      if(!wsub||wsub==='exp'||wsub===''){wsub='exp';return vExpHome(ym)}
+      if(String(wsub).indexOf('x:')===0)return vExpCat(wsub.slice(2),ym);
+    }catch(e){}
+    wsub='exp';return vExpHome(ym);
+  };
+  var _vw=window.vWork;
+  if(typeof _vw==='function'){
+    window.vWork=function(){
+      var h=_vw.apply(this,arguments)||'';
+      try{
+        h=h.replace(/<button[^>]*data-wk="go:exp"[\s\S]*?<\/button>/g,'');
+        h=h.replace(/<button[^>]*data-wk="go:lg"[\s\S]*?<\/button>/g,'');
+      }catch(e){}
+      return h;
+    };
+  }
+  var _vi=window.vInc;
+  if(typeof _vi==='function'){
+    window.vInc=function(ym,I){
+      var h=_vi.apply(this,arguments)||'';
+      try{
+        var ex=wExpTotal(ym),inc=(I&&I.total)||0,net=Math.round((inc-ex)*100)/100;
+        h+='<div class="wtot" style="margin-top:10px"><div>إجمالي الدخل</div><b>'+wF(inc)+' ج</b></div>'
+          +'<div class="wtot"><div>− المصروفات</div><b style="color:#8A2B2B">'+wF(ex)+' ج</b></div>'
+          +'<div class="wtot"><div>الصافي بعد المصروفات</div><b style="font-size:18px">'+wF(net)+' ج</b></div>'
+          +wFaint('المصروفات من تاب «المصروفات». أي حاجة تسجلها هناك بتتخصم هنا لوحدها.');
+      }catch(e){}
       return h;
     };
   }
