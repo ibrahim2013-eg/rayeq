@@ -347,7 +347,11 @@
           if(f.a==null||f.a===22||f.a===0){if(f.a!==u[2]){f.a=u[2];ch=true}}
         }
       });
-      if(ch){st.qi=qi;wSetPut(st)}
+      /* شيل بند «أوبر اسكوتر» القديم اللي كان من غير سعر */
+      qi=qi.filter(function(q){return !(q.id==='uber_sco'&&(q.a==null||q.a===0))});ch=true;
+      /* «أوبر عربية» تبقى «أوبر» زي ما اتقال */
+      qi.forEach(function(q){if(q.id==='uber_car'&&q.n==='أوبر عربية'){q.n='أوبر';ch=true}});
+      st.qi=qi;wSetPut(st);
     }catch(e){}
   })();
   /* سطرين المصروف الحقيقيين من دفتر النقدية القديم، بتاريخهم الصح */
