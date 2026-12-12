@@ -388,6 +388,7 @@
     h+=wFaint('دوسة واحدة تسجّل المصروف بالتاريخ النهاردة. دوس على السعر اللي تحت الاسم تغيّره.');
     return h;
   }
+  window.__qTop=qTop;
   function qManage(){
     var d=document.getElementById('qxov');
     if(!d){d=document.createElement('div');d.id='qxov';d.className='ov';d.innerHTML='<div class="sheet"></div>';document.body.appendChild(d)}
@@ -791,7 +792,7 @@
   window.vExpTab=function(){
     var ym=wMon();
     try{
-      if(!wsub||wsub==='exp'||wsub===''){wsub='exp';return vExpHome(ym)}
+      if(!wsub||wsub==='exp'||wsub===''){wsub='exp';return (window.__qTop?window.__qTop():'')+vExpHome(ym)}
       if(String(wsub).indexOf('x:')===0)return vExpCat(wsub.slice(2),ym);
     }catch(e){}
     wsub='exp';return vExpHome(ym);
