@@ -533,7 +533,7 @@ function render(){if(tab==='now')tab='hab';if(tab==='saved')tab='when';if(tab!==
   if(tab==='rx'){var pxr=window.__pxr||(window.__pxr=document.createElement('div'));if(!window.PH){if(!window.__phB){window.__phB=1;m.innerHTML='<div class="card">بحمّل تاب الدواء…</div>';loadMod('Pharm',function(ok){window.__phB=0;if(ok){render()}else{var mm=document.getElementById('main');if(mm)mm.innerHTML='<div class="card">تاب الدواء مش متاح دلوقتي. جرّب تفتحه تاني.</div>'}})}return}if(window.CX)CX.unmount();if(m.firstChild!==pxr){m.innerHTML='';m.appendChild(pxr);PH.mount(pxr)}bind();return}
   if(tab==='ppl'){var cxr=window.__cxr||(window.__cxr=document.createElement('div'));if(!window.CX){if(!window.__cxB){window.__cxB=1;m.innerHTML='<div class="card">بحمّل جهات الاتصال…</div>';loadMod('Contacts',function(ok){window.__cxB=0;if(ok){render()}else{var mm=document.getElementById('main');if(mm)mm.innerHTML='<div class="card">جهات الاتصال مش متاحة دلوقتي. جرّب تفتحها تاني.</div>'}})}return}if(m.firstChild!==cxr){m.innerHTML='';m.appendChild(cxr);CX.mount(cxr)}bind();return}
   if(window.CX&&tab!=='ppl')CX.unmount();
-  if(tab==='home')m.innerHTML=vHome();else if(tab==='now')m.innerHTML=vNow();else if(tab==='when')m.innerHTML=vWhen();else if(tab==='where')m.innerHTML=vPlaces();else if(tab==='work')m.innerHTML=vWork();else if(tab==='wt')m.innerHTML=vWt();else if(tab==='hab')m.innerHTML=vHabHome();else if(tab==='goals')m.innerHTML=vGoals();else if(tab==='chart')m.innerHTML=vChart();else if(tab==='track')m.innerHTML=hbBar(vTrack());else if(tab==='bad')m.innerHTML=hbBar(vBad());else if(!svTyping())m.innerHTML=vSaved();
+  if(tab==='home')m.innerHTML=vHome();else if(tab==='now')m.innerHTML=vNow();else if(tab==='when')m.innerHTML=vWhen();else if(tab==='where')m.innerHTML=vPlaces();else if(tab==='work')m.innerHTML=vWork();else if(tab==='wt')m.innerHTML=vWt();else if(tab==='hab')m.innerHTML=vHabHome();else if(tab==='goals')m.innerHTML=vGoals();else if(tab==='exp')m.innerHTML=(window.vExpTab?window.vExpTab():'<div class="card">المصروفات</div>');else if(tab==='chart')m.innerHTML=vChart();else if(tab==='track')m.innerHTML=hbBar(vTrack());else if(tab==='bad')m.innerHTML=hbBar(vBad());else if(!svTyping())m.innerHTML=vSaved();
   var hs=$('hs'),hb=$('hs-b');
   if(HAB&&tab!=='ppl'){var _st=hb.scrollTop;hb.innerHTML=(VD?vdNote(1):'')+vHab(HAB);var _b=hb.querySelector('.hback');if(_b)_b.id='hs-x';hs.style.display='flex';hb.scrollTop=_st}else{hs.style.display='none'}
   bind();
@@ -875,7 +875,7 @@ function vHome(){
      +'<div class="hmr"><button data-offmain="1" style="background:#F1EFF8;color:#5A5575;font-size:14px;padding:8px">📂 حدّث كمان نسخة Drive</button></div></div>';
     if(!OFFH&&!OFFB)setTimeout(offPrep,60);
   }
-  var T3=[['when','📅','تو دو ليست','#E7E1FF','#4B3F9E'],['hab','🌿','العادات اليومية','#D8F1DF','#1F5E3C'],['where','📍','أماكن','#FFF1BF','#7C4A03'],['ppl','📇','جهات','#D6F3F1','#14615C'],['rx','💊','بحث عن دواء','#FFE3E3','#9B2C2C'],['work','💼','الشغل','#E3F0D5','#2F5D1E'],['wt','⚖️','الوزن','#DCE9FB','#1E4E8C']];
+  var T3=[['when','📅','تو دو ليست','#E7E1FF','#4B3F9E'],['hab','🌿','العادات اليومية','#D8F1DF','#1F5E3C'],['where','📍','أماكن','#FFF1BF','#7C4A03'],['ppl','📇','جهات','#D6F3F1','#14615C'],['rx','💊','بحث عن دواء','#FFE3E3','#9B2C2C'],['work','💼','الشغل','#E3F0D5','#2F5D1E'],['wt','⚖️','الوزن','#DCE9FB','#1E4E8C'],['exp','🧾','المصروفات','#FFE8D6','#8A3B12']];
   var TL=window.TABLAB||{};TABS.forEach(function(k){var f=0;T3.forEach(function(t){if(t[0]===k)f=1});if(!f)T3.push([k,'🧩',TL[k]||k,'#E4E1F0','#3A3552'])});
   T3.sort(function(a,b){var x=TABS.indexOf(a[0]),y=TABS.indexOf(b[0]);return (x<0?99:x)-(y<0?99:y)});
   h+='<div class="hmg">';
@@ -1494,7 +1494,7 @@ function vTrackOld(){
   return h;
 }
 /* ---------- تنقل بالسحب وزرار الرجوع ---------- */
-var TABS=['when','hab','goals','where','ppl','rx','work','wt'];
+var TABS=['when','hab','goals','where','ppl','rx','exp','work','wt'];
 function pushTab(){}
 function goTabStep(d){var i=TABS.indexOf(/^(track|bad|chart)$/.test(tab)?'hab':tab),j=i+d;if(j<0||j>=TABS.length)return;tab=TABS[j];sub=null;render();pushTab()}
 var BK={last:0},BKD=0;
