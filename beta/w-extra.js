@@ -673,9 +673,10 @@
   }
   /* طبقة واحدة للقفل: شيت العادة، أو نافذة مفتوحة، أو شاشة جوه أهدافي، أو شاشة جوه الشغل */
   function closer(){
-    try{ if(window.IST&&IST.sub&&IST.sub!=='hub'){return function(){IST.sub='hub';istRender()}} }catch(e){}
-    try{ if(typeof tab!=='undefined'&&tab==='exp'){ if(wsub&&wsub!=='exp')return function(){wsub='exp';render()}; return function(){tab='home';wsub=null;render()} } }catch(e){}
+    /* النوافذ الطالعة فوق كل حاجة بتتقفل الأول، مهما كانت الشاشة اللي تحتها */
     if(ovs().length)return closeOneOv;
+    try{ if(typeof tab!=='undefined'&&tab==='goals'&&window.IST&&IST.sub&&IST.sub!=='hub'){return function(){IST.sub='hub';istRender()}} }catch(e){}
+    try{ if(typeof tab!=='undefined'&&tab==='exp'){ if(wsub&&wsub!=='exp')return function(){wsub='exp';render()}; return function(){tab='home';wsub=null;render()} } }catch(e){}
     try{ if(typeof whEd!=='undefined'&&whEd)return function(){whEd=null;whDraw()} }catch(e){}
     try{ if(typeof SUM!=='undefined'&&SUM)return function(){SUM=false;render()} }catch(e){}
     try{ if(typeof EV!=='undefined'&&EV)return function(){EV=0;render()} }catch(e){}
