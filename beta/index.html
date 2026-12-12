@@ -484,7 +484,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F3F0FA;color:#2B2A3A;
   <button class="back" id="t-x" style="width:100%;margin-top:10px;padding:12px">وقّف</button>
 </div></div>
 
-<script src="app-load.js?v=40" defer></script>
+<script src="app-load.js?v=41" defer></script>
 <script>
 window.XL=(function(){
 var CT=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -738,6 +738,7 @@ window.TABLAB={goals:'أهدافي'};
   function theme(i){var r=RANK[i];ov.style.background='linear-gradient(180deg,'+r.bg+' 0%,'+r.bg2+' 55%,#050810 100%)'}
   function close(){ov.classList.remove('on')}
   function open(v){view=v||'home';try{restoreBak()}catch(e){};render();ov.classList.add('on')}
+  window.__qanetOpen=function(){try{open('home')}catch(e){}};
   function recLine(r){
     var t=tot(r),i=rank(t),parts=[];
     (r.segs||[]).forEach(function(g){parts.push(S[g[0]-1][0]+' '+ar(g[1])+' ← '+S[g[2]-1][0]+' '+ar(g[3]))});
